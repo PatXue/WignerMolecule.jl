@@ -75,6 +75,42 @@ function init_zigzag_eta!(mc::DimerMC)
     end
 end
 
+function init_rand_dimer!(mc::DimerMC)
+    fill!(mc.monospins, SpinVector(0,0,0))
+    for I in eachindex(IndexCartesian(), mc.spins)
+        x, y = Tuple(I)
+        mc.spins[I] = [x, y]
+    end
+
+    unvisited = BitSet(0:length(mc.spins)-1)
+    while length(unvisited) > 0
+        i = rand(unvisited)
+        pop!(unvisited, i)
+        pos = inttopos(i, mc)
+        if !ismonomer(pos, mc)
+            continue
+        end
+
+        posjs = [pos + a for a in disps]
+        while length(posjs) > 0
+            j = rand(eachindex(posjs))
+            posj = posjs[j]
+            deleteat!(posjs, j)
+            if ismonomer(posj, mc)
+                mc.spins[pos...] = posj
+                mc.spins[posj...] = pos
+                break
+            end
+        end
+
+        if ismonomer(pos, mc)
+            addmonomer!(pos, rand(SpinVector), mc)
+        end
+    end
+
+    validate_mc(mc)
+end
+
 function Carlo.init!(mc::DimerMC, ctx::Carlo.MCContext, params::AbstractDict)
     init_type = get(params, :init_type, :vbs)
     allmonomers = true
