@@ -17,7 +17,7 @@ tm.fug = 1
 
 n = 20
 Ls = [72]
-inits = [:afm_fe, :afm_afe, :fm, :rand, :nematic, :nematic2, :zigzag, :vbs]
+inits = [:afm_fe, :afm_afe, :fm, :rand, :nematic, :nematic2, :zigzag, :vbs, :rand_dimer]
 Ts = [0.0025, 0.005, 0.0075]
 for (T, init, L) in Iterators.product(Ts, inits, Ls)
     tm.Lx = tm.Ly = L
