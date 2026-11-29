@@ -143,6 +143,7 @@ function Carlo.init!(mc::DimerMC, ctx::Carlo.MCContext, params::AbstractDict)
     elseif init_type == :rand_dimer
         init_rand_dimer!(mc, ctx.rng)
         rand!(ctx.rng, mc.ηs)
+        allmonomers = false
     elseif init_type == :fm
         for I in eachindex(mc.spins)
             addmonomer!(convert(SVector, I), SVector(0,0,1), mc)
