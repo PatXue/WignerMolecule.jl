@@ -36,12 +36,15 @@ end
 checkeq(x) = y -> x .== y
 
 results = JobResult("../eta-jobs", "full-diagram")
-vars = [:sk_corr_fm, :chik_corr_Γ, :chi2avg]
-# df_extrap = combine(
-#     groupby(results.data, [:Jz, :T]),
-#     [[:Lx, x] => extrapolate => x for x in vars]...,
-# )
-df_extrap = results.data
+df_extrap = combine(
+    groupby(results.data, [:Jp, :Jz, :T]),
+    [:Lx, :chik_corr_Γ, :chi2avg] => ((L, chig, chi0) -> begin
+        interchi = real.((chig - chi0) .* L .^ (-2))
+        return extrapolate(L, interchi)
+    end) => :interchi,
+    [:Lx, :sk_corr_fm] => extrapolate => :sk_corr_fm,
+)
+# df_extrap = results.data
 Ts = unique(df_extrap[:,:T])
 Jps = hcat([unique(df[:, :Jp]) for df in groupby(df_extrap, :Jz)]...)
 Jzs = collect(hcat([unique(df_extrap[:, :Jz]) for _ in 1:size(Jps, 1)]...)')
@@ -95,8 +98,7 @@ rowgap!(subf, 0)
 
 cols = 3
 subf = fig[1,2] = GridLayout()
-df = df_extrap
-allchis = sqrt.(abs.(getfield.(df[:, :chik_corr_Γ] - df[:, :chi2avg], :val) ./ df[:,:Lx].^2))
+allchis = sqrt.(abs.(getfield.(df_extrap[:, :interchi], :val)))
 minchi = round(minimum(allchis), sigdigits=1)
 maxchi = round(maximum(allchis), sigdigits=1)
 chirange = maxchi - minchi
@@ -110,7 +112,7 @@ for i in 1:3
         xlabel = L"J_+", ylabel=L"J_z",
         xlabelvisible=false, ylabelvisible=pos[2] == 2,
         xticksvisible=false, xticklabelsvisible=false,
-        yticksvisible=pos[2] == 1, yticklabelsvisible=pos[2] == 2,
+        yticksvisible=pos[2] == 2, yticklabelsvisible=pos[2] == 2,
         xlabelpadding=0, ylabelpadding=0,
         xticks=[0,1,2], yticks=[1,2],
         xticksize=2, yticksize=2,
@@ -128,15 +130,13 @@ for i in 1:3
     )
 
     eq = setX -> (x -> x .≈ setX)
-    local df = subset(df_extrap, :T => checkeq(Ts[i]))
     chis = broadcast((Jp, Jz) -> begin
         df = subset(df_extrap, :T => checkeq(Ts[i]), :Jz => checkeq(Jz), :Jp => checkeq(Jp))
-        interchi = getfield(real(df[1, :chik_corr_Γ] - df[1, :chi2avg]), :val) * df[1,:Lx]^(-2)
-        return sqrt(abs(interchi))
+        return sqrt(abs(getfield(df[1, :interchi], :val)))
     end, Jps, Jzs)
     fms = broadcast((Jp, Jz) -> begin
         df = subset(df_extrap, :T => checkeq(Ts[i]), :Jz => checkeq(Jz), :Jp => checkeq(Jp))
-        return getfield(df[1, :sk_corr_fm], :val)
+        return max(0, getfield(df[1, :sk_corr_fm], :val))
     end, Jps, Jzs)
 
     hm1 = contourf!(ax1, Jps, Jzs, chis, levels=range(minchi+0.15chirange, 0.031, 20), extendlow=:auto)
