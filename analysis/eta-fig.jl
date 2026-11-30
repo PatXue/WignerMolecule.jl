@@ -59,7 +59,9 @@ fig = Figure(size=(2width, 0.87width), figure_padding=3, fontsize=9pt)
 
 subf = fig[1,1] = GridLayout()
 ax = Axis(subf[1,1], title=L"Order Param. Mag. $(T=0.8)$",
-    xlabel=L"J_+", ylabel=L"J_z", aspect=DataAspect(),
+    aspect=DataAspect(),
+    # xlabel=L"$J_+$", ylabel=L"$J_z$",
+    # xlabelcolor=:white, ylabelcolor=:white,
     limits=((0,2), (0,2)),
     xgridvisible=false, ygridvisible=false,
     xlabelpadding=0, ylabelpadding=0,
@@ -85,14 +87,18 @@ linesegments!(
 
 Legend(subf[2,1],
     [PolyElement(; color) for color in Makie.wong_colors()[1:3]],
-    ["Stripe", "FM", "FE"],
-    patchsize=(5,5),
-    orientation=:horizontal,
+    [L"Stripe $\langle\eta^{+-}(M)\rangle$",
+    L"FM $\langle\eta^{+-}(\Gamma)\rangle$",
+    L"FE $\langle\eta^{zz}(\Gamma)\rangle$"],
+    colgap=5, patchsize=(5,5), #nbanks=2,
+    # orientation=:horizontal,
     tellwidth=true, tellheight=true,
-    valign=:top,
+    valign=:bottom,
 )
 Label(fig[1,1,TopLeft()], "(a)")
-rowsize!(subf, 1, Relative(0.9))
+Label(fig[1,1,Left()], L"J_z", padding=(0,0,200,0))
+Label(subf[2,1,Top()], L"J_+", padding=(130,0,0,0))
+rowsize!(subf, 2, Relative(0.25))
 colsize!(subf, 1, 0.5width)
 rowgap!(subf, 0)
 
