@@ -8,6 +8,6 @@ function update_fourier!(mc::EtaMC)
     mc.spinks ./= length(mc.spins)
 
     fft!(mc.chis)
-    mc.chis ./= sqrt(length(mc.spins))
+    mc.chis ./= length(mc.spins)
     return nothing
 end
