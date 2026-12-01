@@ -114,17 +114,24 @@ function Carlo.measure!(mc::WignerMC, ctx::Carlo.MCContext)
     ifft!(mc.ηks.array, (1, 2))
     sr_corrs = zeros(div(Lx,2))
     ηr_corrs = zeros(div(Lx,2), 3)
-    for a in disps
+    sr_corr = zeros(div(Lx,2))
+    ηr_corr = zeros(div(Lx,2), 3)
+    for j in eachindex(disps)
+        a = disps[j]
         for i in 0:(div(Lx,2)-1)
             pos = SVector(1,1) + i*a
-            sr_corrs[i+1] += real(sum(mc.spinks[pos..., :]))
-            ηr_corrs[i+1,:] .+= real.(mc.ηks[pos..., :])
+            sr_corr[i+1] = real(sum(mc.spinks[pos..., :]))
+            ηr_corr[i+1,:] .= real.(mc.ηks[pos..., :])
         end
+        sr_corrs .+= sr_corr
+        ηr_corrs .+= ηr_corr
+        measure!(ctx, Symbol(:sr_corr, j), sr_corr)
+        measure!(ctx, Symbol(:ηr_corr, j), ηr_corr)
     end
     sr_corrs ./= 6
     ηr_corrs ./= 6
-    measure!(ctx, Symbol("sr_corr"), sr_corrs)
-    measure!(ctx, Symbol("etar_corr"), ηr_corrs)
+    measure!(ctx, :sr_corr, sr_corrs)
+    measure!(ctx, :etar_corr, ηr_corrs)
 
     return nothing
 end
