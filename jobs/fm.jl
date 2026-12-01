@@ -17,17 +17,12 @@ tm.thermalization = 100000
 tm.binsize = 500
 tm.init_type = :const
 
-fm_bias(_, _) = [0, 0, 1]
-tm.bias = fm_bias
-tm.init_B = 5.0
-tm.B = 0
-JSON.lower(f::(typeof(fm_bias))) = f(1, 1)
-
 raw_params = load_object("all_params.jld2")[(45, 5, 20, 9)]
 norm_params = raw_params ./ norm(raw_params)
 tm.wigparams = WignerParams(norm_params...)
-Ts = 0.01:0.01:0.15
-Ls = [24, 48, 96]
+tm.init_T = 0.1
+Ts = range(0.01, 0.12, 10)
+Ls = [48, 72, 96, 120]
 for L in Ls
     tm.Lx = tm.Ly = L
     for T in Ts
