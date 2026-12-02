@@ -16,6 +16,7 @@ inch = 96
 pt = 4/3
 cm = inch / 2.54
 width = 8.5cm
+kB = 8.617333262e-2
 
 function linfit(xs, ys; weight=true)
     A = ones(length(xs), 2)
@@ -41,9 +42,11 @@ linewidth = 0.75pt
 
 subf = fig[1,1] = GridLayout()
 ax = Axis(subf[1,1], title=L"\text{FM Phase Binder Ratio}",
-    xlabel=L"T", ylabel=L"1-\langle|\eta^z_\Gamma|^4\rangle/3\langle|\eta^z_\Gamma|^2\rangle^2",
+    xlabel=L"T", ylabel=L"1-\langle(\eta^{zz}(\Gamma)^2\rangle/3\langle\eta^{zz}(\Gamma)\rangle^2",
     # limits=((0.0985, 0.105), (nothing, nothing)),
     # xgridvisible=false, ygridvisible=false,
+    xticks = WilkinsonTicks(3), yticks = WilkinsonTicks(3),
+    xlabelvisible=false,
     xlabelpadding=0, ylabelpadding=0,
     xticksize=2, yticksize=2,
 )
@@ -55,7 +58,7 @@ Ls = df[:, :Lx]
 for i in 1:nrow(df)
     L = Int(df[i, :Lx])
     local Ts = df[i, :parallel_tempering]["values"]
-    idxs = 1:11
+    idxs = 1:20
     kurts = df[i, :etak_kurt_fm][idxs]
     lines!(ax, Ts[idxs], kurts; label=L"L=%$L", linewidth)
     scatter!(ax, Ts[idxs], kurts; label=L"L=%$L", markersize)
@@ -65,12 +68,12 @@ Legend(
     subf[1,2], ax, merge=true,
     rowgap=3,
     padding=4,
-    patchsize=(10,15)
+    patchsize=(10,10)
 )
 colgap!(subf, 5)
 
-subf = fig[2,1] = GridLayout()
 
+subf = fig[2,1] = GridLayout()
 # ax = Axis(subf[1,1], title=L"\text{AFM/AFE Energy Histogram}",
 #     xlabel=L"E", ylabel=L"\text{\# of configs}",
 #     limits=((nothing, nothing), (0, nothing)),
@@ -95,9 +98,9 @@ subf = fig[2,1] = GridLayout()
 # end
 
 ax = Axis(subf[1,1], title=L"\text{AFM/AFE Phase Binder Ratio}",
-    xlabel=L"E", ylabel=L"1-\langle|\eta^y_M|^4\rangle/3\langle|\eta^y_M|^2\rangle^2",
+    xlabel=L"T", ylabel=L"1-\langle\eta^{+-}(M)^2\rangle/3\langle\eta^{+-}(M)\rangle^2",
     # limits=((nothing, nothing), (0, nothing)),
-    # xgridvisible=false, ygridvisible=false,
+    xticks = WilkinsonTicks(3), yticks = WilkinsonTicks(3),
     xlabelpadding=0, ylabelpadding=0,
     xticksize=2, yticksize=2,
 )
