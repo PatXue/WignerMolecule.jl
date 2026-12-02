@@ -1,0 +1,82 @@
+import Pkg
+Pkg.activate(@__DIR__)
+
+using CairoMakie
+using Carlo.ResultTools
+using CarloAnalysis
+import ColorSchemes.viridis
+using DataFrames
+using JLD2
+using LinearAlgebra
+using NaturalNeighbours
+using Statistics
+set_theme!(theme_latexfonts())
+
+inch = 96
+pt = 4/3
+cm = inch / 2.54
+width = 8.5cm
+
+function linfit(xs, ys; weight=true)
+    A = ones(length(xs), 2)
+    A[:, 2] = xs
+    if weight
+        W = Diagonal(getfield.(ys, :err) .^ (-2))
+    else
+        W = Diagonal(ones(length(ys)))
+    end
+    return (A' * W * A) \ (A' * W * ys)
+end
+# Extrapolate to infinite system size
+function extrapolate(Ls, ys)
+    β = linfit(Ls .^ (-2), ys, weight=true)
+    return β[1]
+end
+
+checkeq(x) = y -> x .== y
+
+fig = Figure(size=(width, width), figure_padding=3, fontsize=9pt)
+markersize = 0.15cm
+linewidth = 0.75pt
+
+subf = fig[1,1] = GridLayout()
+ax = Axis(subf[1,1], title=L"\text{FM Phase Binder Ratio}",
+    xlabel=L"T", ylabel=L"1-\langle|\eta^z_\Gamma|^4\rangle/3\langle|\eta^z_\Gamma|^2\rangle^2",
+    # limits=((0.0985, 0.105), (nothing, nothing)),
+    # xgridvisible=false, ygridvisible=false,
+    xlabelpadding=0, ylabelpadding=0,
+    xticksize=2, yticksize=2,
+)
+
+results = JobResult("../jobs", "fm-crit")
+df = results.data
+sort!(df, [:Lx])
+Ls = df[:, :Lx]
+for i in 1:nrow(df)
+    L = Int(df[i, :Lx])
+    Ts = df[i, :parallel_tempering]["values"]
+    idxs = 1:11
+    lines!(ax, Ts[idxs], df[i, :etak_kurt_fm][idxs]; label=L"L=%$L", linewidth)
+    scatter!(ax, Ts[idxs], df[i, :etak_kurt_fm][idxs]; label=L"L=%$L", markersize)
+end
+Legend(
+    subf[1,2], ax, merge=true,
+    rowgap=3,
+    padding=4,
+    patchsize=(10,15)
+)
+colgap!(subf, 5)
+
+subf = fig[2,1] = GridLayout()
+ax = Axis(subf[1,1], title=L"\text{AFM-AFE Energy Histogram}",
+    xlabel=L"T", ylabel=L"1-\langle{(\eta^{zz}(\Gamma))}^2\rangle",
+    # limits=((0,2), (0,2)),
+    xgridvisible=false, ygridvisible=false,
+    xlabelpadding=0, ylabelpadding=0,
+    xticksize=2, yticksize=2,
+)
+
+rowgap!(fig.layout, 5)
+colgap!(fig.layout, 5)
+save("plots/crit_fig.pdf", fig)
+fig
