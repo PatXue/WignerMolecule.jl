@@ -54,7 +54,7 @@ sort!(df, [:Lx])
 Ls = df[:, :Lx]
 for i in 1:nrow(df)
     L = Int(df[i, :Lx])
-    Ts = df[i, :parallel_tempering]["values"]
+    local Ts = df[i, :parallel_tempering]["values"]
     idxs = 1:11
     lines!(ax, Ts[idxs], df[i, :etak_kurt_fm][idxs]; label=L"L=%$L", linewidth)
     scatter!(ax, Ts[idxs], df[i, :etak_kurt_fm][idxs]; label=L"L=%$L", markersize)
@@ -69,12 +69,25 @@ colgap!(subf, 5)
 
 subf = fig[2,1] = GridLayout()
 ax = Axis(subf[1,1], title=L"\text{AFM-AFE Energy Histogram}",
-    xlabel=L"T", ylabel=L"1-\langle{(\eta^{zz}(\Gamma))}^2\rangle",
-    # limits=((0,2), (0,2)),
+    xlabel=L"E", ylabel=L"\text{\# of configs}",
+    limits=((nothing, nothing), (0, nothing)),
     xgridvisible=false, ygridvisible=false,
     xlabelpadding=0, ylabelpadding=0,
     xticksize=2, yticksize=2,
 )
+
+results = JobResult("../jobs/backup", "afm-afe-crit-sing")
+mctimes = get_mctime_data(results, :Energy, :etak_corr_afm_afe)
+df = results.data
+binsize = 0.0002
+Ts = df[1, :parallel_tempering]["values"]
+for i in [10, 14, 20]
+    Es = getindex.(mctimes[1][:, :Energy], i)
+    minE = minimum(Es)
+    maxE = maximum(Es)
+    bins = minE:binsize:maxE
+    hist!(ax, Es; bins, alpha=0.5)
+end
 
 rowgap!(fig.layout, 5)
 colgap!(fig.layout, 5)
