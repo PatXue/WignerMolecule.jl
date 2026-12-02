@@ -55,9 +55,10 @@ results = JobResult("../jobs", "fm-crit")
 df = results.data
 sort!(df, [:Lx])
 Ls = df[:, :Lx]
+T0 = norm(load_object("params_interpolated_quarter.jld2")[(9,5)]) / kB
 for i in 1:nrow(df)
     L = Int(df[i, :Lx])
-    local Ts = df[i, :parallel_tempering]["values"]
+    local Ts = df[i, :parallel_tempering]["values"] * T0
     idxs = 1:20
     kurts = df[i, :etak_kurt_fm][idxs]
     lines!(ax, Ts[idxs], kurts; label=L"L=%$L", linewidth)
@@ -98,7 +99,7 @@ subf = fig[2,1] = GridLayout()
 # end
 
 ax = Axis(subf[1,1], title=L"\text{AFM/AFE Phase Binder Ratio}",
-    xlabel=L"T", ylabel=L"1-\langle\eta^{+-}(M)^2\rangle/3\langle\eta^{+-}(M)\rangle^2",
+    xlabel=L"$T$ (K)", ylabel=L"1-\langle\eta^{+-}(M)^2\rangle/3\langle\eta^{+-}(M)\rangle^2",
     # limits=((nothing, nothing), (0, nothing)),
     xticks = WilkinsonTicks(3), yticks = WilkinsonTicks(3),
     xlabelpadding=0, ylabelpadding=0,
@@ -108,9 +109,10 @@ results = JobResult("../jobs/backup", "afm-afe-crit")
 df = results.data
 sort!(df, [:Lx])
 Ls = df[:, :Lx]
+T0 = norm(load_object("params_interpolated_quarter.jld2")[(7,11)]) / kB
 for i in 1:nrow(df)
     L = Int(df[i, :Lx])
-    local Ts = df[i, :parallel_tempering]["values"]
+    local Ts = df[i, :parallel_tempering]["values"] * T0
     idxs = 10:40
     kurts = df[i, :etak_kurt_afm_afe][idxs]
     lines!(ax, Ts[idxs], kurts; label=L"L=%$L", linewidth)
