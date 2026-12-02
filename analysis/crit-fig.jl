@@ -70,29 +70,51 @@ Legend(
 colgap!(subf, 5)
 
 subf = fig[2,1] = GridLayout()
-ax = Axis(subf[1,1], title=L"\text{AFM/AFE Energy Histogram}",
-    xlabel=L"E", ylabel=L"\text{\# of configs}",
-    limits=((nothing, nothing), (0, nothing)),
-    xgridvisible=false, ygridvisible=false,
+
+# ax = Axis(subf[1,1], title=L"\text{AFM/AFE Energy Histogram}",
+#     xlabel=L"E", ylabel=L"\text{\# of configs}",
+#     limits=((nothing, nothing), (0, nothing)),
+#     xgridvisible=false, ygridvisible=false,
+#     xlabelpadding=0, ylabelpadding=0,
+#     xticksize=2, yticksize=2,
+# )
+# results = JobResult("../jobs/backup", "afm-afe-crit-sing")
+# mctimes = get_mctime_data(results, :Energy, :etak_corr_afm_afe)
+# df = results.data
+# binsize = 0.0002
+# Ts = df[1, :parallel_tempering]["values"]
+# ids = [5, 14, 20]
+# labels = [L"T<T_c", L"T\approx T_c", L"T>T_c"]
+# for i in eachindex(ids, labels)
+#     Es = getindex.(mctimes[1][:, :Energy], ids[i])
+#     T = round(Ts[ids[i]], sigdigits=5)
+#     minE = minimum(Es)
+#     maxE = maximum(Es)
+#     bins = minE:binsize:maxE
+#     hist!(ax, Es; bins, alpha=0.5, label=labels[i])
+# end
+
+ax = Axis(subf[1,1], title=L"\text{AFM/AFE Phase Binder Ratio}",
+    xlabel=L"E", ylabel=L"1-\langle|\eta^y_M|^4\rangle/3\langle|\eta^y_M|^2\rangle^2",
+    # limits=((nothing, nothing), (0, nothing)),
+    # xgridvisible=false, ygridvisible=false,
     xlabelpadding=0, ylabelpadding=0,
     xticksize=2, yticksize=2,
 )
-
-results = JobResult("../jobs/backup", "afm-afe-crit-sing")
-mctimes = get_mctime_data(results, :Energy, :etak_corr_afm_afe)
+results = JobResult("../jobs/backup", "afm-afe-crit")
 df = results.data
-binsize = 0.0002
-Ts = df[1, :parallel_tempering]["values"]
-ids = [5, 14, 20]
-labels = [L"T<T_c", L"T\approx T_c", L"T>T_c"]
-for i in eachindex(ids, labels)
-    Es = getindex.(mctimes[1][:, :Energy], ids[i])
-    T = round(Ts[ids[i]], sigdigits=5)
-    minE = minimum(Es)
-    maxE = maximum(Es)
-    bins = minE:binsize:maxE
-    hist!(ax, Es; bins, alpha=0.5, label=labels[i])
+sort!(df, [:Lx])
+Ls = df[:, :Lx]
+for i in 1:nrow(df)
+    L = Int(df[i, :Lx])
+    local Ts = df[i, :parallel_tempering]["values"]
+    idxs = 10:40
+    kurts = df[i, :etak_kurt_afm_afe][idxs]
+    lines!(ax, Ts[idxs], kurts; label=L"L=%$L", linewidth)
+    scatter!(ax, Ts[idxs], kurts; label=L"L=%$L", markersize)
+    errorbars!(ax, Ts[idxs], getfield.(kurts, :val), getfield.(kurts, :err); label=L"L=%$L", linewidth)
 end
+
 Legend(
     subf[1,2], ax, merge=true,
     rowgap=3,
