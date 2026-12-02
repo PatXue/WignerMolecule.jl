@@ -30,13 +30,12 @@ for ((Jz, Ts), L) in Iterators.product(Iterators.zip(Jzs, Tss), Ls)
     )
 
     tm.wigparams = EtaParams(Jz, 0.9)
-    tm.T = T
     tm.Lx = tm.Ly = L
     tm.Jz = Jz
     task(tm)
 end
 
-job = JobInfo("$jobname", EtaMC;
+job = JobInfo("$jobname", ParallelTemperingMC;
     run_time = "24:00:00",
     checkpoint_time = "30:00",
     tasks = make_tasks(tm),

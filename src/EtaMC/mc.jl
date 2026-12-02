@@ -20,7 +20,7 @@ end
 
 LinearAlgebra.norm(ep::EtaParams) = sqrt(norm2([ep.J, ep.Jp, ep.Jzz]))
 
-struct EtaMC{AlgType} <: AbstractMC
+mutable struct EtaMC{AlgType} <: AbstractMC
     T::Float64
     params::EtaParams
     B::Float64
