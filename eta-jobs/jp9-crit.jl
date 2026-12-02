@@ -23,7 +23,7 @@ Tss = [
 for ((Jz, Ts), L) in Iterators.product(Iterators.zip(Jzs, Tss), Ls)
     tm.init_type = (Jz > 1) ? :fm : :fe
     tm.parallel_tempering = (
-        mc = WignerMC,
+        mc = EtaMC,
         parameter = :T,
         values = Ts,
         interval = 1
