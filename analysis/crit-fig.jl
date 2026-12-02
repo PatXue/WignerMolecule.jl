@@ -81,13 +81,23 @@ mctimes = get_mctime_data(results, :Energy, :etak_corr_afm_afe)
 df = results.data
 binsize = 0.0002
 Ts = df[1, :parallel_tempering]["values"]
-for i in [10, 14, 20]
-    Es = getindex.(mctimes[1][:, :Energy], i)
+ids = [5, 14, 20]
+labels = [L"T<T_c", L"T\approx T_c", L"T>T_c"]
+for i in eachindex(ids, labels)
+    Es = getindex.(mctimes[1][:, :Energy], ids[i])
+    T = round(Ts[ids[i]], sigdigits=5)
     minE = minimum(Es)
     maxE = maximum(Es)
     bins = minE:binsize:maxE
-    hist!(ax, Es; bins, alpha=0.5)
+    hist!(ax, Es; bins, alpha=0.5, label=labels[i])
 end
+Legend(
+    subf[1,2], ax, merge=true,
+    rowgap=3,
+    padding=4,
+    patchsize=(10,10)
+)
+colgap!(subf, 5)
 
 rowgap!(fig.layout, 5)
 colgap!(fig.layout, 5)
