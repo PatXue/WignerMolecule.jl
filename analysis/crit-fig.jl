@@ -56,8 +56,10 @@ for i in 1:nrow(df)
     L = Int(df[i, :Lx])
     local Ts = df[i, :parallel_tempering]["values"]
     idxs = 1:11
-    lines!(ax, Ts[idxs], df[i, :etak_kurt_fm][idxs]; label=L"L=%$L", linewidth)
-    scatter!(ax, Ts[idxs], df[i, :etak_kurt_fm][idxs]; label=L"L=%$L", markersize)
+    kurts = df[i, :etak_kurt_fm][idxs]
+    lines!(ax, Ts[idxs], kurts; label=L"L=%$L", linewidth)
+    scatter!(ax, Ts[idxs], kurts; label=L"L=%$L", markersize)
+    errorbars!(ax, Ts[idxs], getfield.(kurts, :val), getfield.(kurts, :err); label=L"L=%$L", linewidth)
 end
 Legend(
     subf[1,2], ax, merge=true,
@@ -68,7 +70,7 @@ Legend(
 colgap!(subf, 5)
 
 subf = fig[2,1] = GridLayout()
-ax = Axis(subf[1,1], title=L"\text{AFM-AFE Energy Histogram}",
+ax = Axis(subf[1,1], title=L"\text{AFM/AFE Energy Histogram}",
     xlabel=L"E", ylabel=L"\text{\# of configs}",
     limits=((nothing, nothing), (0, nothing)),
     xgridvisible=false, ygridvisible=false,
