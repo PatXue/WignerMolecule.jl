@@ -11,15 +11,16 @@ using WignerMolecule
 tm = TaskMaker()
 jobname = "stripe-anneal"
 tm.init_type = :stripe
-tm.algtype = :ClusterEta
+tm.algtype = :Cluster
 
 tm.wigparams = WignerParams("all_params.jld2", 5, 6)
 tm.sweeps = 50000
 tm.thermalization = 50000
-tm.binsize = 500
-Ls = [48, 72, 96]
-Ts = range(0.01, 0.1, 10)
+tm.binsize = 250
+Ls = [144]
+Ts = range(0.07, 0.1, 15)
 for L in Ls
+    tm.init_T = 0.09
     tm.Lx = tm.Ly = L
     for T in Ts
         tm.T = T
