@@ -21,14 +21,12 @@ raw_params = load_object("all_params.jld2")[(45, 5, 20, 9)]
 norm_params = raw_params ./ norm(raw_params)
 tm.wigparams = WignerParams(norm_params...)
 tm.init_T = 0.1
-Ts = range(0.01, 0.12, 10)
+Ts = range(0.01, 0.12, 15)
 Ls = [48, 72, 96, 120]
 for L in Ls
     tm.Lx = tm.Ly = L
     for T in Ts
         tm.T = T
-        spins_dir = "$jobname.data/$(current_task_name(tm))"
-        tm.outdir = spins_dir
         task(tm)
     end
 end
