@@ -32,9 +32,10 @@ function Carlo.measure!(mc::EtaMC, ctx::Carlo.MCContext)
     N = Lx * Ly
     # Site spin expectations
     mag_v = sum(mc.spins) ./ N
-    mag = norm(mag_v)
-    measure!(ctx, :Mag, mag)
-    measure!(ctx, :Mag2, mag^2)
+    measure!(ctx, :sk_corr_fe, abs2(mag_v[1]) + abs2(mag_v[2]))
+    measure!(ctx, :sk_quar_fe, (abs2(mag_v[1]) + abs2(mag_v[2]))^2)
+    measure!(ctx, :sk_corr_fm, abs2(mag_v[3]))
+    measure!(ctx, :sk_quar_fm, abs2(mag_v[3])^2)
     measure!(ctx, :Magx, mag_v[1])
     measure!(ctx, :Magy, mag_v[2])
     measure!(ctx, :Magz, mag_v[3])
@@ -43,6 +44,7 @@ function Carlo.measure!(mc::EtaMC, ctx::Carlo.MCContext)
     E = total_energy(mc) / N
     measure!(ctx, :Energy, E)
     measure!(ctx, :Energy2, E^2)
+    measure!(ctx, :Energy4, E^4)
 
     vec_chi = zeros(3)
     for I in eachindex(IndexCartesian(), mc.spins)
@@ -55,6 +57,12 @@ function Carlo.measure!(mc::EtaMC, ctx::Carlo.MCContext)
     measure!(ctx, :chi2avg, sum(abs2, mc.chis) / N)
     update_fourier!(mc)
     mc.chis .= abs2.(mc.chis)
+
+    Ms = [mc.spinks[f(Lx, Ly)..., :] for f in [M2, M3, M]]
+    xhat = SVector(1,0,0)
+    stripe = sum(i -> abs2((C3^(i-1) * xhat)' * Ms[i]), 1:3)
+    measure!(ctx, :sk_corr_stripe, stripe)
+    measure!(ctx, :sk_quar_stripe, stripe^2)
 
     for f in corr_posns
         pos = f(Lx, Ly)
@@ -87,18 +95,6 @@ function Carlo.register_evaluables(::Type{EtaMC}, eval::AbstractEvaluator,
     N = params[:Lx] * params[:Ly]
     evaluate!(eval, :HeatCap, (:Energy2, :Energy)) do E2, E
         return N * (E2 - E^2) / T^2
-    end
-
-    evaluate!(eval, :sk_corr_fm, (:sk_corr_Γ,)) do sk
-        real(sk[3,3])
-    end
-    evaluate!(eval, :sk_corr_fe, (:sk_corr_Γ,)) do sk
-        real(sk[1,1] + sk[2,2])
-    end
-    evaluate!(eval, :sk_corr_stripe, (:sk_corr_M2, :sk_corr_M3, :sk_corr_M)) do sk1, sk2, sk3
-        sks = [sk1, sk2, sk3]
-        xhat = [1,0,0]
-        real(sum(i -> (C3^(i-1) * xhat)' * sks[i] * (C3^(i-1) * xhat), 1:3))
     end
     return nothing
 end
