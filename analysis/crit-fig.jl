@@ -56,7 +56,7 @@ ax = Axis(subf[1,1], title=L"\text{FM Phase Binder Ratio}",
     # xgridvisible=false, ygridvisible=false,
     xticks = WilkinsonTicks(3), yticks = WilkinsonTicks(3),
     xlabelvisible=false,
-    xlabelpadding=0, ylabelpadding=0,
+    xlabelpadding=0, ylabelpadding=2,
     xticksize=2, yticksize=2,
 )
 
@@ -88,7 +88,7 @@ ax = Axis(subf[1,1], title=L"\text{AFM/AFE Phase Binder Ratio}",
     xlabel=L"$T$ (K)", ylabel=L"1-\langle\eta^{+-}(M)^2\rangle/3\langle\eta^{+-}(M)\rangle^2",
     # limits=((nothing, nothing), (0, nothing)),
     xticks = WilkinsonTicks(3), yticks = WilkinsonTicks(3),
-    xlabelpadding=0, ylabelpadding=0,
+    xlabelpadding=0, ylabelpadding=2,
     xticksize=2, yticksize=2,
 )
 results = JobResult("../jobs/backup", "afm-afe-crit")
@@ -101,10 +101,10 @@ for i in 1:nrow(df)
     idxs = 10:40
     local Ts = (df[i, :parallel_tempering]["values"] * T0)[idxs]
     kurts = df[i, :etak_kurt_afm_afe][idxs]
-    # lines!(ax, Ts, kurts; label=L"L=%$L", linewidth)
-    min_i = argmin(kurts)
-    f = expandmin(Ts, kurts, r=3)
-    lines!(ax, Ts[min_i-5]..Ts[min_i+5], f; label=L"L=%$L", linewidth)
+    lines!(ax, Ts, kurts; label=L"L=%$L", linewidth)
+    # min_i = argmin(kurts)
+    # f = expandmin(Ts, kurts, r=3)
+    # lines!(ax, Ts[min_i-5]..Ts[min_i+5], f; label=L"L=%$L", linewidth)
     scatter!(ax, Ts, kurts; label=L"L=%$L", markersize)
     errorbars!(ax, Ts, getfield.(kurts, :val), getfield.(kurts, :err); label=L"L=%$L", linewidth)
 end
