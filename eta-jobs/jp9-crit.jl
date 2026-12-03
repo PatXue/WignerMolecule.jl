@@ -13,7 +13,7 @@ tm.binsize = 1000
 tm.B = 0.001
 
 n = 20
-Ls = [36, 48, 60, 72, 84]
+Ls = [36, 48, 60, 84]
 Jzs = [0.75, 0.925, 0.95, 1.05, 1.2, 1.5]
 Tss = [
     range(0.45, 0.7, n), range(0.6, 0.8, n),
@@ -32,6 +32,7 @@ for ((Jz, Ts), L) in Iterators.product(Iterators.zip(Jzs, Tss), Ls)
     tm.wigparams = EtaParams(Jz, 0.9)
     tm.Lx = tm.Ly = L
     tm.Jz = Jz
+    tm.init_T = maximum(Ts)
     task(tm)
 end
 
