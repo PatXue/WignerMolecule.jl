@@ -46,14 +46,17 @@ function Carlo.measure!(mc::EtaMC, ctx::Carlo.MCContext)
     measure!(ctx, :Energy2, E^2)
     measure!(ctx, :Energy4, E^4)
 
-    vec_chi = zeros(3)
+    vec_chi = [zeros(3) for _ in 1:3]
     for I in eachindex(IndexCartesian(), mc.spins)
         x, y = Tuple(I)
         mc.chis[I] = chirality(mc.spins, x, y)
-        neighbors = (mc.spins[x+1,y], mc.spins[x,y+1], mc.spins[x-1,y+1])
-        vec_chi .+= getindex.(Ref(mc.spins[x,y]) .× neighbors, 3)
+        vec_chi[1] += mc.spins[x,y] × mc.spins[x+1,y]
+        vec_chi[2] += mc.spins[x,y] × mc.spins[x-1,y+1]
+        vec_chi[3] += mc.spins[x,y] × mc.spins[x,y-1]
     end
-    measure!(ctx, :vec_chi, vec_chi / N)
+    for i in 1:3
+        measure!(ctx, Symbol(:vec_chi, i), vec_chi[i] * vec_chi[i]')
+    end
     measure!(ctx, :chi2avg, sum(abs2, mc.chis) / N)
     update_fourier!(mc)
     mc.chis .= abs2.(mc.chis)
