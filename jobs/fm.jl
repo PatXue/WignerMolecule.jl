@@ -11,18 +11,18 @@ using WignerMolecule
 tm = TaskMaker()
 jobname = "fm-anneal"
 
-tm.algtype = :Heatbath
-tm.sweeps = 100000
-tm.thermalization = 100000
-tm.binsize = 500
+tm.algtype = :Cluster
+tm.sweeps = 50000
+tm.thermalization = 50000
+tm.binsize = 250
 tm.init_type = :const
 
 raw_params = load_object("all_params.jld2")[(45, 5, 20, 9)]
 norm_params = raw_params ./ norm(raw_params)
 tm.wigparams = WignerParams(norm_params...)
 tm.init_T = 0.1
-Ts = range(0.01, 0.12, 15)
-Ls = [48, 72, 96, 120]
+Ts = range(0.05, 0.11, 15)
+Ls = [144]
 for L in Ls
     tm.Lx = tm.Ly = L
     for T in Ts
