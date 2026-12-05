@@ -19,8 +19,8 @@ tm.binsize = 250
 raw_params = load_object("all_params.jld2")[(45, 11, 20, 7)]
 norm_params = raw_params ./ norm(raw_params)
 tm.wigparams = WignerParams(norm_params...)
-Ts = range(0.03, 0.04, 20)
-Ls = [120]
+Ts = range(0.0325, 0.0375, 20)
+Ls = [240]
 for L in Ls
     tm.Lx = tm.Ly = L
     for T in Ts
