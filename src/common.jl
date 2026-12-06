@@ -118,8 +118,8 @@ function Carlo.measure!(mc::WignerMC, ctx::Carlo.MCContext)
         b = kdisps[j]
         for i in 1:div(Lx,2)
             pos = SVector(1,1) + (i-1)*b
-            sk_corr[i+1] = real(sum(mc.spinks[pos..., :]))
-            ηk_corr[i+1,:] .= real.(mc.ηks[pos..., :])
+            sk_corr[i] = real(sum(mc.spinks[pos..., :]))
+            ηk_corr[i,:] .= real.(mc.ηks[pos..., :])
         end
         sk_corrs .+= sk_corr
         ηk_corrs .+= ηk_corr
