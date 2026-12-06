@@ -14,6 +14,7 @@ end
 mod_equiv(pos, posj, mc) = all((pos .- posj) .% size(mc.spins) .== (0,0))
 
 const disps = (SVector(1,0), SVector(-1,1), SVector(0,-1), SVector(-1,0), SVector(1,-1), SVector(0,1))
+const kdisps = (SVector(1,0), SVector(0,1), SVector(1,1), SVector(-1,0), SVector(0,-1), SVector(-1,-1))
 const oriented_disps = (SVector(1,0), SVector(-1,1), SVector(0,-1))
 
 areneighbors(pos, posj, mc) = any([mod_equiv(posj .- pos, a, mc) for a in disps])

@@ -110,28 +110,26 @@ function Carlo.measure!(mc::WignerMC, ctx::Carlo.MCContext)
 
     mc.spinks .= abs2.(mc.spinks)
     mc.ηks .= abs2.(mc.ηks)
-    ifft!(mc.spinks.array, (1, 2))
-    ifft!(mc.ηks.array, (1, 2))
-    sr_corrs = zeros(div(Lx,2))
-    ηr_corrs = zeros(div(Lx,2), 3)
-    sr_corr = zeros(div(Lx,2))
-    ηr_corr = zeros(div(Lx,2), 3)
-    for j in eachindex(disps)
-        a = disps[j]
-        for i in 0:(div(Lx,2)-1)
-            pos = SVector(1,1) + i*a
-            sr_corr[i+1] = real(sum(mc.spinks[pos..., :]))
-            ηr_corr[i+1,:] .= real.(mc.ηks[pos..., :])
+    sk_corrs = zeros(div(Lx,2))
+    ηk_corrs = zeros(div(Lx,2), 3)
+    sk_corr = zeros(div(Lx,2))
+    ηk_corr = zeros(div(Lx,2), 3)
+    for j in eachindex(kdisps)
+        b = kdisps[j]
+        for i in 1:div(Lx,2)
+            pos = SVector(1,1) + (i-1)*b
+            sk_corr[i+1] = real(sum(mc.spinks[pos..., :]))
+            ηk_corr[i+1,:] .= real.(mc.ηks[pos..., :])
         end
-        sr_corrs .+= sr_corr
-        ηr_corrs .+= ηr_corr
-        measure!(ctx, Symbol(:sr_corr, j), sr_corr)
-        measure!(ctx, Symbol(:ηr_corr, j), ηr_corr)
+        sk_corrs .+= sk_corr
+        ηk_corrs .+= ηk_corr
+        measure!(ctx, Symbol(:sk_corr, j), sr_corr)
+        measure!(ctx, Symbol(:etak_corr, j), ηr_corr)
     end
-    sr_corrs ./= 6
-    ηr_corrs ./= 6
-    measure!(ctx, :sr_corr, sr_corrs)
-    measure!(ctx, :etar_corr, ηr_corrs)
+    sk_corrs ./= 6
+    ηk_corrs ./= 6
+    measure!(ctx, :sk_corr, sk_corrs)
+    measure!(ctx, :etak_corr, ηk_corrs)
 
     return nothing
 end
