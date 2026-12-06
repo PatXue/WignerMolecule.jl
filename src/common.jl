@@ -123,8 +123,8 @@ function Carlo.measure!(mc::WignerMC, ctx::Carlo.MCContext)
         end
         sk_corrs .+= sk_corr
         ηk_corrs .+= ηk_corr
-        measure!(ctx, Symbol(:sk_corr, j), sr_corr)
-        measure!(ctx, Symbol(:etak_corr, j), ηr_corr)
+        measure!(ctx, Symbol(:sk_corr, j), sk_corr)
+        measure!(ctx, Symbol(:etak_corr, j), ηk_corr)
     end
     sk_corrs ./= 6
     ηk_corrs ./= 6
