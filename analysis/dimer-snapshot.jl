@@ -16,6 +16,7 @@ inch = 96
 pt = 4/3
 cm = inch / 2.54
 width = 8.5cm
+linewidth = 0.3pt
 
 checkeq(x) = y -> x .== y
 idxtoreal(v) = v[1] * [1, 0] + v[2] * [1/2, √3/2]
@@ -47,8 +48,8 @@ function generate_spins!(ax, jobname, task_no)
             end
         end
         linesegments!(
-            ax, getindex.(positions, 1), getindex.(positions, 2),
-            color="purple", linewidth=0.5pt
+            ax, getindex.(positions, 1), getindex.(positions, 2);
+            color="purple", linewidth
         )
         scatter!(ax, monomers, color="orange", markersize=pt)
     end
@@ -85,8 +86,8 @@ function generate_spins!(ax, jobname, task_no, mc_no)
             end
         end
         linesegments!(
-            ax, getindex.(positions, 1), getindex.(positions, 2),
-            color="purple", linewidth=0.5pt
+            ax, getindex.(positions, 1), getindex.(positions, 2);
+            color="purple", linewidth
         )
         scatter!(ax, monomers, color="orange", markersize=pt)
     end
