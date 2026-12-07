@@ -93,12 +93,12 @@ function generate_spins!(ax, jobname, task_no, mc_no)
 end
 
 jobname = ARGS[1]
-j = parse(Int, ARGS[2])
+i = parse(Int, ARGS[2])
 try
     mkdir("dimer-plots/$(jobname)-plots")
 catch
 end
-for i in 1:length(readdir("../dimer-jobs/$jobname.data"))
+for j in 1:20
     fig = Figure(size=(0.5width, 0.3width), figure_padding=1)
     ax = Axis(fig[1,1], aspect=DataAspect())
     hidespines!(ax)
