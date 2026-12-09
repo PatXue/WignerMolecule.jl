@@ -18,7 +18,7 @@ tm.binsize = 1000
 
 n = 20
 Ls = [72]
-Ts = 1 ./ range(0.0075 ^ (-1), 0.06 ^ (-1), 10)
+Ts = 1 ./ range(0.0075 ^ (-1), 0.06 ^ (-1), 12)
 for (T, L) in Iterators.product(Ts, Ls)
     tm.betamus = range(-35, -5, n)
     tm.Lx = tm.Ly = L
