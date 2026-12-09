@@ -1,0 +1,154 @@
+import Pkg
+Pkg.activate(@__DIR__)
+
+using CairoMakie
+using Carlo.ResultTools
+using CarloAnalysis
+import ColorSchemes.viridis
+using DataFrames
+using JLD2
+using LinearAlgebra
+using NaturalNeighbours
+using Statistics
+set_theme!(theme_latexfonts())
+
+inch = 96
+pt = 4/3
+cm = inch / 2.54
+width = 8.5cm
+
+kB = 8.617333262e-2
+
+function linfit(xs, ys; weight=true)
+    A = ones(length(xs), 2)
+    A[:, 2] = xs
+    if weight
+        W = Diagonal(getfield.(ys, :err) .^ (-2))
+    else
+        W = Diagonal(ones(length(ys)))
+    end
+    return (A' * W * A) \ (A' * W * ys)
+end
+# Extrapolate to infinite system size
+function extrapolate(Ls, ys)
+    β = linfit(Ls .^ (-2), ys, weight=true)
+    return β[1]
+end
+
+checkeq(x) = y -> y .== x
+selectamer(df, am, er) = subset(df, :am => checkeq(am), :er => checkeq(er))
+getH0(am, er) = norm(load_object("params_interpolated_quarter.jld2")[(am, er)])
+
+function getscorr(df, am, er, phase)
+    df = selectamer(df, am, er)
+    if phase == :stripe
+        return sum(df[1, [:sk_corr_half_M, :sk_corr_half_M2, :sk_corr_half_M3]])
+    elseif phase == :fm
+        return df[1, :sk_corr_Γ]
+    elseif phase == :afm_fe
+        return sum(df[1, [:sk_corr_M, :sk_corr_M2, :sk_corr_M3]])
+    elseif phase == :afm_afe
+        return sum(df[1, [:sk_corr_part_K, :sk_corr_part_K2, :sk_corr_part_K3]])
+    end
+end
+function getηcorr(df, am, er, phase)
+    df = selectamer(df, am, er)
+    return df[1, Symbol("etak_corr_$phase")]
+end
+
+function estTc(Ts, ords; thresh=0.1)
+    ids = filter(i -> ords[i] >= thresh, 1:length(Ts))
+    return length(ids) == 0 ? 0 : maximum([Ts[i] for i in ids])
+end
+
+results = JobResult("../jobs", "full-diagram")
+sort!(results.data, [:T])
+ams = sort(unique(results.data[:, :am]))
+ers = sort(unique(results.data[:, :er]))
+params = Iterators.product(ams, ers)
+Ts = unique(results.data[:, :T])
+Ls = unique(results.data[:, :Lx])
+phases = [:stripe, :fm, :afm_fe, :afm_afe]
+thresh = 0.1
+
+vars = [Symbol(:etak_corr_, phase) for phase in phases]
+df_extrap = combine(
+    groupby(results.data, [:am, :er, :T]),
+    [[:Lx, x] => extrapolate => x for x in vars]...,
+)
+
+fig = Figure(size=(width, 1.2width), figure_padding=1, fontsize=9pt)
+cols = 2
+
+ax = Axis(
+    fig[1,1], title=L"Critical $T$",
+    xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
+    xlabelpadding=0, ylabelpadding=0,
+    xticksize=2, yticksize=2,
+    xlabelvisible=false,
+    xticksvisible=false, xticklabelsvisible=false
+)
+
+Tcs = broadcast(((am, er),) -> begin
+    data = selectamer(df_extrap, am, er)
+    maxTc = 0.0
+    for phase in phases
+        corrname = Symbol(:etak_corr_, phase)
+        Tc = estTc(data[:, :T], data[:, corrname]; thresh)
+        H0 = getH0(am, er)
+        maxTc = max(maxTc, H0 / kB * try
+            Tc.val
+        catch
+            Tc
+        end)
+    end
+    return maxTc == 0 ? -1 : maxTc
+end, params)
+hm = heatmap!(
+    ax, ams, ers, Tcs,
+    lowclip=:snow3, colorrange=(0, maximum(Tcs)),
+)
+Colorbar(
+    fig[1,2], hm,
+    label=L"T_c\ (K)",
+    halign=:left,
+    ticks=[0, 30, 60],
+    ticksize=2,
+    tellwidth=true,
+)
+
+ax = Axis(fig[2,1],
+    xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
+    xlabelpadding=0, ylabelpadding=0,
+    xticksize=2, yticksize=2,
+    xticks = [5, 8, 11]
+)
+phasetonum = Dict(:none => NaN, :stripe => 1, :fm => 2, :afm_fe => 3, :afm_afe => 4)
+dom_phases = broadcast(((am, er),) -> begin
+    data = subset(selectamer(df_extrap, am, er))
+    ground = [:none, 0.0]
+    for phase in phases
+        corrname = Symbol(:etak_corr_, phase)
+        corr = maximum(data[:, corrname])
+        if corr > thresh && corr > ground[2]
+            ground[1] = phase
+            ground[2] = corr
+        end
+    end
+    return phasetonum[ground[1]]
+end, params)
+colormap = [Makie.wong_colors()[i] for i in 1:4]
+hm = heatmap!(ax, ams, ers, dom_phases; colormap, nan_color=:snow3)
+
+Legend(fig[2,2],
+    [PolyElement(; color) for color in colormap[1:4]],
+    ["Stripe", "FM", "AFM-FE", "AFM-AFE"],
+    halign=:left,
+    tellwidth=true,
+    patchsize=(5,5),
+)
+
+rowgap!(fig.layout, 5)
+colgap!(fig.layout, 5)
+save("plots/main_fig.pdf", fig)
+fig
