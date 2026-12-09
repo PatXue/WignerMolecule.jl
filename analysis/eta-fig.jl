@@ -38,10 +38,10 @@ checkeq(x) = y -> x .== y
 results = JobResult("../eta-jobs", "full-diagram")
 df_extrap = combine(
     groupby(results.data, [:Jp, :Jz, :T]),
-    [:Lx, :chik_corr_Γ, :chi2avg] => ((L, chig, chi0) -> begin
-        interchi = real.((chig - chi0) .* L .^ (-2))
-        return extrapolate(L, interchi)
-    end) => :interchi,
+    [:Lx, :chik_corr_Γ] => ((L, chig) -> begin
+        chig = real.(chig .* L .^ (-2))
+        return extrapolate(L, chig)
+    end) => :chik_corr_Γ,
     [:Lx, :sk_corr_fm] => extrapolate => :sk_corr_fm,
 )
 # df_extrap = results.data
@@ -88,8 +88,8 @@ linesegments!(
 Legend(subf[2,1],
     [PolyElement(; color) for color in Makie.wong_colors()[1:3]],
     [L"Stripe $\langle\eta^{+-}(M)\rangle$",
-    L"FM $\langle\eta^{+-}(\Gamma)\rangle$",
-    L"FE $\langle\eta^{zz}(\Gamma)\rangle$"],
+    L"FE $\langle\eta^{+-}(\Gamma)\rangle$",
+    L"FM $\langle\eta^{zz}(\Gamma)\rangle$"],
     colgap=5, patchsize=(5,5), #nbanks=2,
     # orientation=:horizontal,
     tellwidth=true, tellheight=true,
@@ -104,7 +104,7 @@ rowgap!(subf, 0)
 
 cols = 3
 subf = fig[1,2] = GridLayout()
-allchis = sqrt.(abs.(getfield.(df_extrap[:, :interchi], :val)))
+allchis = sqrt.(abs.(getfield.(df_extrap[:, :chik_corr_Γ], :val)))
 minchi = round(minimum(allchis), sigdigits=1)
 maxchi = round(maximum(allchis), sigdigits=1)
 chirange = maxchi - minchi
@@ -138,7 +138,7 @@ for i in 1:3
     eq = setX -> (x -> x .≈ setX)
     chis = broadcast((Jp, Jz) -> begin
         df = subset(df_extrap, :T => checkeq(Ts[i]), :Jz => checkeq(Jz), :Jp => checkeq(Jp))
-        return sqrt(abs(getfield(df[1, :interchi], :val)))
+        return sqrt(abs(getfield(df[1, :chik_corr_Γ], :val)))
     end, Jps, Jzs)
     fms = broadcast((Jp, Jz) -> begin
         df = subset(df_extrap, :T => checkeq(Ts[i]), :Jz => checkeq(Jz), :Jp => checkeq(Jp))
@@ -161,7 +161,7 @@ for i in 1:3
     if i == cols
         Colorbar(
             subf[1, cols+2], hm1,
-            label=L"|\tilde\chi|",
+            label=L"\sqrt{\left\langle\chi_\Gamma^2\right\rangle}",
             tellheight=false,
             halign=:left,
             ticks=[0, 0.01, 0.02, 0.03],
