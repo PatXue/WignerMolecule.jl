@@ -1,0 +1,55 @@
+VBS melting: order = sum of max sk_corr_part_K/K2/K3 (crystal 0.125).  T in K (/478 -> |J|).
+L= 24 beta*mu=   -10: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+      T= 18.1 K: order 0.125 / 0.007   n_m 0.000 / 0.010   dE(heat-cool) = -1.6e-02 +- 4e-04
+      T= 20.1 K: order 0.124 / 0.014   n_m 0.002 / 0.019   dE(heat-cool) = -2.0e-02 +- 3e-04
+      T= 22.1 K: order 0.121 / 0.018   n_m 0.012 / 0.043   dE(heat-cool) = -2.5e-02 +- 6e-04
+L= 24 beta*mu=    -5: heating (crystal start) first T with order < 0.0625: 28.4 K (0.0594 |J|);  cooling (rand start) orders up to: never orders
+      T= 18.4 K: order 0.125 / 0.004   n_m 0.000 / 0.005   dE(heat-cool) = -2.4e-02 +- 8e-05
+      T= 20.4 K: order 0.125 / 0.002   n_m 0.000 / 0.004   dE(heat-cool) = -1.8e-02 +- 9e-05
+      T= 22.4 K: order 0.125 / 0.002   n_m 0.000 / 0.007   dE(heat-cool) = -2.2e-02 +- 3e-04
+      T= 24.4 K: order 0.120 / 0.002   n_m 0.000 / 0.007   dE(heat-cool) = -2.1e-02 +- 3e-04
+      T= 26.4 K: order 0.123 / 0.007   n_m 0.001 / 0.013   dE(heat-cool) = -2.4e-02 +- 3e-04
+      T= 28.4 K: order 0.041 / 0.005   n_m 0.016 / 0.022   dE(heat-cool) = -9.5e-03 +- 2e-03
+      T= 30.4 K: order 0.004 / 0.003   n_m 0.035 / 0.035   dE(heat-cool) = +3.4e-04 +- 4e-04
+L= 24 beta*mu=     0: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+      T= 20.1 K: order 0.125 / 0.007   n_m 0.000 / 0.000   dE(heat-cool) = -2.6e-02 +- 4e-05
+      T= 22.1 K: order 0.125 / 0.003   n_m 0.000 / 0.000   dE(heat-cool) = -2.6e-02 +- 1e-05
+      T= 24.1 K: order 0.125 / 0.001   n_m 0.000 / 0.002   dE(heat-cool) = -2.4e-02 +- 1e-04
+L= 24 beta*mu=    10: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+      T= 23.5 K: order 0.125 / 0.004   n_m 0.000 / 0.000   dE(heat-cool) = -2.6e-02 +- 1e-04
+      T= 25.5 K: order 0.125 / 0.003   n_m 0.000 / 0.000   dE(heat-cool) = -2.5e-02 +- 5e-05
+      T= 27.5 K: order 0.125 / 0.004   n_m 0.000 / 0.000   dE(heat-cool) = -2.1e-02 +- 4e-05
+      T= 29.5 K: order 0.125 / 0.004   n_m 0.000 / 0.000   dE(heat-cool) = -2.6e-02 +- 1e-04
+      T= 31.5 K: order 0.125 / 0.006   n_m 0.000 / 0.000   dE(heat-cool) = -2.5e-02 +- 2e-04
+      T= 33.5 K: order 0.125 / 0.004   n_m 0.000 / 0.000   dE(heat-cool) = -2.3e-02 +- 1e-04
+      T= 35.5 K: order 0.122 / 0.001   n_m 0.000 / 0.000   dE(heat-cool) = -2.4e-02 +- 2e-04
+L= 24 beta*mu=    40: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+      T= 31.4 K: order 0.125 / 0.006   n_m 0.000 / 0.000   dE(heat-cool) = -2.5e-02 +- 2e-04
+      T= 33.4 K: order 0.125 / 0.001   n_m 0.000 / 0.000   dE(heat-cool) = -2.6e-02 +- 2e-04
+L= 48 beta*mu=   -10: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+L= 48 beta*mu=    -5: heating (crystal start) first T with order < 0.0625: 30.4 K (0.0636 |J|);  cooling (rand start) orders up to: never orders
+      T= 18.4 K: order 0.125 / 0.001   n_m 0.000 / 0.008   dE(heat-cool) = -2.4e-02 +- 6e-05
+      T= 20.4 K: order 0.125 / 0.001   n_m 0.000 / 0.005   dE(heat-cool) = -2.3e-02 +- 1e-04
+      T= 22.4 K: order 0.125 / 0.001   n_m 0.000 / 0.006   dE(heat-cool) = -2.1e-02 +- 2e-04
+      T= 24.4 K: order 0.125 / 0.001   n_m 0.000 / 0.008   dE(heat-cool) = -2.1e-02 +- 1e-04
+      T= 26.4 K: order 0.124 / 0.001   n_m 0.001 / 0.013   dE(heat-cool) = -2.4e-02 +- 3e-04
+      T= 28.4 K: order 0.076 / 0.002   n_m 0.010 / 0.020   dE(heat-cool) = -1.6e-02 +- 8e-04
+L= 48 beta*mu=     0: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+      T= 32.1 K: order 0.124 / 0.001   n_m 0.000 / 0.005   dE(heat-cool) = -2.5e-02 +- 1e-04
+L= 48 beta*mu=    10: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+      T= 23.5 K: order 0.125 / 0.000   n_m 0.000 / 0.001   dE(heat-cool) = -2.6e-02 +- 2e-05
+      T= 25.5 K: order 0.125 / 0.000   n_m 0.000 / 0.003   dE(heat-cool) = -2.5e-02 +- 1e-04
+      T= 27.5 K: order 0.125 / 0.001   n_m 0.000 / 0.000   dE(heat-cool) = -2.5e-02 +- 9e-05
+      T= 29.5 K: order 0.125 / 0.001   n_m 0.000 / 0.000   dE(heat-cool) = -2.7e-02 +- 6e-05
+      T= 31.5 K: order 0.125 / 0.001   n_m 0.000 / 0.001   dE(heat-cool) = -2.5e-02 +- 1e-04
+      T= 35.5 K: order 0.123 / 0.001   n_m 0.000 / 0.000   dE(heat-cool) = -2.6e-02 +- 1e-04
+L= 48 beta*mu=    40: heating (crystal start) first T with order < 0.0625: not melted in window;  cooling (rand start) orders up to: never orders
+      T= 41.4 K: order 0.124 / 0.001   n_m 0.000 / 0.000   dE(heat-cool) = -2.9e-02 +- 2e-04
+      T= 43.4 K: order 0.123 / 0.001   n_m 0.000 / 0.000   dE(heat-cool) = -2.9e-02 +- 2e-04
+
+T_m bracket per beta*mu (largest L): [cooling orders up to, heating melts at] vs anneal brackets (-11.3: 20.1-22.9 K; -5: 22.9-25.8 K)
+  beta*mu=   -10: [nan, nan] K
+  beta*mu=    -5: [nan, 30.4] K
+  beta*mu=     0: [nan, nan] K
+  beta*mu=    10: [nan, nan] K
+  beta*mu=    40: [nan, nan] K
