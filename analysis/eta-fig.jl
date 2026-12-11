@@ -88,17 +88,17 @@ linesegments!(
 Legend(subf[2,1],
     [PolyElement(; color) for color in Makie.wong_colors()[1:3]],
     [L"Stripe $\langle\eta^{+-}(M)\rangle$",
-    L"FE $\langle\eta^{+-}(\Gamma)\rangle$",
-    L"FM $\langle\eta^{zz}(\Gamma)\rangle$"],
+    L"FM $\langle\eta^{zz}(\Gamma)\rangle$",
+    L"FE $\langle\eta^{+-}(\Gamma)\rangle$"],
     colgap=5, patchsize=(5,5), #nbanks=2,
     # orientation=:horizontal,
     tellwidth=true, tellheight=true,
-    valign=:bottom,
+    halign=:left, valign=:bottom,
 )
 Label(fig[1,1,TopLeft()], "(a)")
 Label(fig[1,1,Left()], L"J_z", padding=(0,0,200,0))
-Label(subf[2,1,Top()], L"J_+", padding=(130,0,0,0))
-rowsize!(subf, 2, Relative(0.25))
+Label(subf[1,1,Bottom()], L"J_+", padding=(130,0,0,0))
+rowsize!(subf, 1, Relative(0.72))
 colsize!(subf, 1, 0.5width)
 rowgap!(subf, 0)
 
@@ -170,7 +170,7 @@ for i in 1:3
         )
         Colorbar(
             subf[2, cols+2], hm2,
-            label=L"FM Order $\eta^{zz}(\Gamma)$",
+            label=L"FM Order $\langle\eta^{zz}(\Gamma)\rangle$",
             tellheight=false,
             halign=:left,
             ticksize=2, labelpadding=1,
