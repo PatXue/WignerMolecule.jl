@@ -36,10 +36,15 @@ end
 checkeq(x) = y -> x .== y
 
 results = JobResult("../eta-jobs", "full-diagram")
+# <chibar^2> = S_chi(Gamma)/N, extrapolated linearly in 1/L^2; its intercept is <chi>^2.
+# Normalization: full-diagram predates commit 3df9d0c ("Correct normalization of chiks"), so there
+# chik_corr_Γ is the structure factor S_chi(Gamma) and must be divided by L^2. Jobs run with the
+# current code store <chibar^2> directly: set chik_is_structure_factor = false for those.
+chik_is_structure_factor = true
 df_extrap = combine(
     groupby(results.data, [:Jp, :Jz, :T]),
     [:Lx, :chik_corr_Γ] => ((L, chig) -> begin
-        chig = real.(chig .* L .^ (-2))
+        chig = real.(chig) .* (chik_is_structure_factor ? L .^ (-2) : 1)
         return extrapolate(L, chig)
     end) => :chik_corr_Γ,
     [:Lx, :sk_corr_fm] => extrapolate => :sk_corr_fm,
@@ -104,7 +109,7 @@ rowgap!(subf, 0)
 
 cols = 3
 subf = fig[1,2] = GridLayout()
-allchis = sqrt.(abs.(getfield.(df_extrap[:, :chik_corr_Γ], :val)))
+allchis = sqrt.(max.(0, getfield.(df_extrap[:, :chik_corr_Γ], :val)))
 minchi = round(minimum(allchis), sigdigits=1)
 maxchi = round(maximum(allchis), sigdigits=1)
 chirange = maxchi - minchi
@@ -138,15 +143,23 @@ for i in 1:3
     eq = setX -> (x -> x .≈ setX)
     chis = broadcast((Jp, Jz) -> begin
         df = subset(df_extrap, :T => checkeq(Ts[i]), :Jz => checkeq(Jz), :Jp => checkeq(Jp))
-        return sqrt(abs(getfield(df[1, :chik_corr_Γ], :val)))
+        return sqrt(max(0, getfield(df[1, :chik_corr_Γ], :val)))
     end, Jps, Jzs)
     fms = broadcast((Jp, Jz) -> begin
         df = subset(df_extrap, :T => checkeq(Ts[i]), :Jz => checkeq(Jz), :Jp => checkeq(Jp))
         return max(0, getfield(df[1, :sk_corr_fm], :val))
     end, Jps, Jzs)
 
-    hm1 = contourf!(ax1, Jps, Jzs, chis, levels=range(minchi+0.15chirange, 0.031, 20), extendlow=:auto)
-    hm2 = contourf!(ax2, Jps, Jzs, fms, levels=range(0, 1, 20))
+    # Many contour levels, so the bands read as a smooth gradient. Each map is drawn twice:
+    # the background shows through as hairline seams along the antialiased edges between
+    # adjacent bands, and an identical second layer covers most of it.
+    nlevels = 100
+    chilevels = range(minchi+0.15chirange, 0.031, nlevels)
+    fmlevels = range(0, 1, nlevels)
+    hm1 = contourf!(ax1, Jps, Jzs, chis, levels=chilevels, extendlow=:auto)
+    contourf!(ax1, Jps, Jzs, chis, levels=chilevels, extendlow=:auto)
+    hm2 = contourf!(ax2, Jps, Jzs, fms, levels=fmlevels)
+    contourf!(ax2, Jps, Jzs, fms, levels=fmlevels)
     linesegments!(
         ax1, [(0,1), (1,1), (1,0), (1,1), (1,1), (1.75,2)],
         linestyle=:dash, linewidth=0.5pt, color=:red
