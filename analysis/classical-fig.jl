@@ -157,6 +157,9 @@ fig = Figure(size=(2width, 1.2width), figure_padding=1, fontsize=9pt)
 ## Subplot of phase schematics
 sch_subf = fig[1,2] = GridLayout()
 cols = 2
+markersize = 4pt
+bondwidth = 2pt
+pad = 0.1
 
 oriented_disps = ([1,0], [-1,1], [0,-1])
 idxtoreal(v) = v[1] * [1, 0] + v[2] * [1/2, √3/2]
@@ -171,7 +174,6 @@ titles = [
     L"AFM-AFE $\eta^{zz}(\Gamma)$",
 ]
 
-pad = 0.1
 for i in 1:4
     local ax = Axis(
         sch_subf[cld(i, cols), mod1(i, cols)],
@@ -182,7 +184,10 @@ for i in 1:4
     # hidespines!(ax)
     hidedecorations!(ax)
 
-    scatter!(ax, lattice)
+    for pos in lattice, a in oriented_disps
+        lines!([Tuple(pos), Tuple(pos .+ idxtoreal(a))]; linewidth=0.5bondwidth, color=:snow2)
+    end
+    scatter!(ax, lattice; markersize)
 end
 
 rowgap!(sch_subf, 5)
