@@ -77,11 +77,12 @@ df_extrap = combine(
     [[:Lx, x] => extrapolate => x for x in vars]...,
 )
 
-fig = Figure(size=(width, 1.2width), figure_padding=1, fontsize=9pt)
-cols = 2
+fig = Figure(size=(2width, 1.2width), figure_padding=1, fontsize=9pt)
 
+## Subplot of heatmaps
+hm_subf = fig[1,1] = GridLayout()
 ax = Axis(
-    fig[1,1], title=L"Critical $T$",
+    hm_subf[1,1], title=L"Critical $T$",
     xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
     xlabelpadding=0, ylabelpadding=0,
     xticksize=2, yticksize=2,
@@ -109,7 +110,7 @@ hm = heatmap!(
     lowclip=:snow3, colorrange=(0, maximum(Tcs)),
 )
 Colorbar(
-    fig[1,2], hm,
+    hm_subf[1,2], hm,
     label=L"T_c\ (K)",
     halign=:left,
     ticks=[0, 30, 60],
@@ -117,7 +118,7 @@ Colorbar(
     tellwidth=true,
 )
 
-ax = Axis(fig[2,1],
+ax = Axis(hm_subf[2,1],
     xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
     xlabelpadding=0, ylabelpadding=0,
     xticksize=2, yticksize=2,
@@ -140,15 +141,47 @@ end, params)
 colormap = [Makie.wong_colors()[i] for i in 1:4]
 hm = heatmap!(ax, ams, ers, dom_phases; colormap, nan_color=:snow3)
 
-Legend(fig[2,2],
+Legend(hm_subf[2,2],
     [PolyElement(; color) for color in colormap[1:4]],
     ["Stripe", "FM", "AFM-FE", "AFM-AFE"],
     halign=:left,
-    tellwidth=true,
+    tellwidth=false,
     patchsize=(5,5),
 )
 
-rowgap!(fig.layout, 5)
+rowgap!(hm_subf, 5)
+colgap!(hm_subf, 5)
+colsize!(hm_subf, 2, 1.1cm)
+
+
+## Subplot of phase schematics
+sch_subf = fig[1,2] = GridLayout()
+cols = 2
+
+idxtoreal(v) = v[1] * [1, 0] + v[2] * [1/2, √3/2]
+
+titles = [
+    L"FM $\langle\eta^{zz}(\Gamma)\rangle$",
+    L"Stripe $\langle\eta^{zz}(\Gamma)\rangle$",
+    L"AFM-FE $\eta^{zz}(\Gamma)$",
+    L"AFM-AFE $\eta^{zz}(\Gamma)$",
+]
+
+for i in 1:4
+    local ax = Axis(
+        sch_subf[cld(i, cols), mod1(i, cols)],
+        title=titles[i],
+        aspect=DataAspect(),
+        # limits=((-pad, 1.5+pad), (-pad, √3/2+pad))
+    )
+    hidespines!(ax)
+    hidedecorations!(ax)
+end
+
+rowgap!(sch_subf, 5)
+colgap!(sch_subf, 5)
+
 colgap!(fig.layout, 5)
+colsize!(fig.layout, 2, Auto(1.2))
 save("plots/main_fig.pdf", fig)
 fig
