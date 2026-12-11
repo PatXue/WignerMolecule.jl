@@ -21,3 +21,18 @@ class-opt
 
 # Slurm batch scripts
 *jobs/*.sh
+
+# Rokas / dimer-melt additions: run outputs and large derived data stay out of git
+__pycache__/
+*.h5
+*.csv
+*_map.npy
+analysis/fe-clock/cache-*.json
+analysis/fe-clock/T1_eta_full_diagram.json
+dimer-melt/from_damini/
+dimer-melt/out_*/
+dimer-melt/worm_diag_out/
+snapshot-anneal/out*/
+analysis/bmpt-data/
+analysis/dimer-plots/_superseded/**/*.npy
+analysis/dimer-plots/_superseded/*.npy
