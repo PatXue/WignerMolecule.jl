@@ -61,105 +61,109 @@ function estTc(Ts, ords; thresh=0.1)
     return length(ids) == 0 ? 0 : maximum([Ts[i] for i in ids])
 end
 
-results = JobResult("../jobs", "full-diagram")
-sort!(results.data, [:T])
-ams = sort(unique(results.data[:, :am]))
-ers = sort(unique(results.data[:, :er]))
-params = Iterators.product(ams, ers)
-Ts = unique(results.data[:, :T])
-Ls = unique(results.data[:, :Lx])
-phases = [:stripe, :fm, :afm_fe, :afm_afe]
-thresh = 0.1
+# results = JobResult("../jobs", "full-diagram")
+# sort!(results.data, [:T])
+# ams = sort(unique(results.data[:, :am]))
+# ers = sort(unique(results.data[:, :er]))
+# params = Iterators.product(ams, ers)
+# Ts = unique(results.data[:, :T])
+# Ls = unique(results.data[:, :Lx])
+# phases = [:stripe, :fm, :afm_fe, :afm_afe]
+# thresh = 0.1
 
-vars = [Symbol(:etak_corr_, phase) for phase in phases]
-df_extrap = combine(
-    groupby(results.data, [:am, :er, :T]),
-    [[:Lx, x] => extrapolate => x for x in vars]...,
-)
+# vars = [Symbol(:etak_corr_, phase) for phase in phases]
+# df_extrap = combine(
+#     groupby(results.data, [:am, :er, :T]),
+#     [[:Lx, x] => extrapolate => x for x in vars]...,
+# )
 
 fig = Figure(size=(2width, 1.2width), figure_padding=1, fontsize=9pt)
 
-## Subplot of heatmaps
-hm_subf = fig[1,1] = GridLayout()
-ax = Axis(
-    hm_subf[1,1], title=L"Critical $T$",
-    xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
-    xlabelpadding=0, ylabelpadding=0,
-    xticksize=2, yticksize=2,
-    xlabelvisible=false,
-    xticksvisible=false, xticklabelsvisible=false
-)
+# ## Subplot of heatmaps
+# hm_subf = fig[1,1] = GridLayout()
+# ax = Axis(
+#     hm_subf[1,1], title=L"Critical $T$",
+#     xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
+#     xlabelpadding=0, ylabelpadding=0,
+#     xticksize=2, yticksize=2,
+#     xlabelvisible=false,
+#     xticksvisible=false, xticklabelsvisible=false
+# )
 
-Tcs = broadcast(((am, er),) -> begin
-    data = selectamer(df_extrap, am, er)
-    maxTc = 0.0
-    for phase in phases
-        corrname = Symbol(:etak_corr_, phase)
-        Tc = estTc(data[:, :T], data[:, corrname]; thresh)
-        H0 = getH0(am, er)
-        maxTc = max(maxTc, H0 / kB * try
-            Tc.val
-        catch
-            Tc
-        end)
-    end
-    return maxTc == 0 ? -1 : maxTc
-end, params)
-hm = heatmap!(
-    ax, ams, ers, Tcs,
-    lowclip=:snow3, colorrange=(0, maximum(Tcs)),
-)
-Colorbar(
-    hm_subf[1,2], hm,
-    label=L"T_c\ (K)",
-    halign=:left,
-    ticks=[0, 30, 60],
-    ticksize=2,
-    tellwidth=true,
-)
+# Tcs = broadcast(((am, er),) -> begin
+#     data = selectamer(df_extrap, am, er)
+#     maxTc = 0.0
+#     for phase in phases
+#         corrname = Symbol(:etak_corr_, phase)
+#         Tc = estTc(data[:, :T], data[:, corrname]; thresh)
+#         H0 = getH0(am, er)
+#         maxTc = max(maxTc, H0 / kB * try
+#             Tc.val
+#         catch
+#             Tc
+#         end)
+#     end
+#     return maxTc == 0 ? -1 : maxTc
+# end, params)
+# hm = heatmap!(
+#     ax, ams, ers, Tcs,
+#     lowclip=:snow3, colorrange=(0, maximum(Tcs)),
+# )
+# Colorbar(
+#     hm_subf[1,2], hm,
+#     label=L"T_c\ (K)",
+#     halign=:left,
+#     ticks=[0, 30, 60],
+#     ticksize=2,
+#     tellwidth=true,
+# )
 
-ax = Axis(hm_subf[2,1],
-    xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
-    xlabelpadding=0, ylabelpadding=0,
-    xticksize=2, yticksize=2,
-    xticks = [5, 8, 11]
-)
-phasetonum = Dict(:none => NaN, :stripe => 1, :fm => 2, :afm_fe => 3, :afm_afe => 4)
-dom_phases = broadcast(((am, er),) -> begin
-    data = subset(selectamer(df_extrap, am, er))
-    ground = [:none, 0.0]
-    for phase in phases
-        corrname = Symbol(:etak_corr_, phase)
-        corr = maximum(data[:, corrname])
-        if corr > thresh && corr > ground[2]
-            ground[1] = phase
-            ground[2] = corr
-        end
-    end
-    return phasetonum[ground[1]]
-end, params)
-colormap = [Makie.wong_colors()[i] for i in 1:4]
-hm = heatmap!(ax, ams, ers, dom_phases; colormap, nan_color=:snow3)
+# ax = Axis(hm_subf[2,1],
+#     xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
+#     xlabelpadding=0, ylabelpadding=0,
+#     xticksize=2, yticksize=2,
+#     xticks = [5, 8, 11]
+# )
+# phasetonum = Dict(:none => NaN, :stripe => 1, :fm => 2, :afm_fe => 3, :afm_afe => 4)
+# dom_phases = broadcast(((am, er),) -> begin
+#     data = subset(selectamer(df_extrap, am, er))
+#     ground = [:none, 0.0]
+#     for phase in phases
+#         corrname = Symbol(:etak_corr_, phase)
+#         corr = maximum(data[:, corrname])
+#         if corr > thresh && corr > ground[2]
+#             ground[1] = phase
+#             ground[2] = corr
+#         end
+#     end
+#     return phasetonum[ground[1]]
+# end, params)
+# colormap = [Makie.wong_colors()[i] for i in 1:4]
+# hm = heatmap!(ax, ams, ers, dom_phases; colormap, nan_color=:snow3)
 
-Legend(hm_subf[2,2],
-    [PolyElement(; color) for color in colormap[1:4]],
-    ["Stripe", "FM", "AFM-FE", "AFM-AFE"],
-    halign=:left,
-    tellwidth=false,
-    patchsize=(5,5),
-)
+# Legend(hm_subf[2,2],
+#     [PolyElement(; color) for color in colormap[1:4]],
+#     ["Stripe", "FM", "AFM-FE", "AFM-AFE"],
+#     halign=:left,
+#     tellwidth=false,
+#     patchsize=(5,5),
+# )
 
-rowgap!(hm_subf, 5)
-colgap!(hm_subf, 5)
-colsize!(hm_subf, 2, 1.1cm)
+# rowgap!(hm_subf, 5)
+# colgap!(hm_subf, 5)
+# colsize!(hm_subf, 2, 1.1cm)
 
 
 ## Subplot of phase schematics
 sch_subf = fig[1,2] = GridLayout()
 cols = 2
 
+oriented_disps = ([1,0], [-1,1], [0,-1])
 idxtoreal(v) = v[1] * [1, 0] + v[2] * [1/2, √3/2]
 
+L = 10
+idx_lattice = [[i,j] for i in -L/2:L/2 for j in -L/2:L/2]
+lattice = Tuple.(idxtoreal.(idx_lattice))
 titles = [
     L"FM $\langle\eta^{zz}(\Gamma)\rangle$",
     L"Stripe $\langle\eta^{zz}(\Gamma)\rangle$",
@@ -167,21 +171,24 @@ titles = [
     L"AFM-AFE $\eta^{zz}(\Gamma)$",
 ]
 
+pad = 0.1
 for i in 1:4
     local ax = Axis(
         sch_subf[cld(i, cols), mod1(i, cols)],
         title=titles[i],
         aspect=DataAspect(),
-        # limits=((-pad, 1.5+pad), (-pad, √3/2+pad))
+        limits=((-L/4-pad, L/4+pad), (-L/4-pad, L/4+pad))
     )
-    hidespines!(ax)
+    # hidespines!(ax)
     hidedecorations!(ax)
+
+    scatter!(ax, lattice)
 end
 
 rowgap!(sch_subf, 5)
 colgap!(sch_subf, 5)
 
 colgap!(fig.layout, 5)
-colsize!(fig.layout, 2, Auto(1.2))
+colsize!(fig.layout, 1, 0.7width)
 save("plots/main_fig.pdf", fig)
 fig
