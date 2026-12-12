@@ -146,11 +146,14 @@ function Carlo.sweep!(mc::DimerMC{:Worm}, ctx::Carlo.MCContext)
     T = calc_temp(mc, ctx)
     rng = ctx.rng
     sweep_dimer!(mc, T, rng)
+    # Cap on worms per sweep.  Default (maxworms = 0) keeps the original cap Lx;
+    # maxworms > 0 lets short low-T worms run ~N/<worm size> times per sweep.
+    wormcap = mc.maxworms > 0 ? mc.maxworms : Lx
 
     if !is_thermalized(ctx)
         tot_changes = 0
         worms = 0
-        while tot_changes < N && worms < Lx
+        while tot_changes < N && worms < wormcap
             pos = SVector(rand(rng, 1:Lx), rand(rng, 1:Ly))
             if ismonomer(pos, mc)
                 changes = worm_mono!(mc, pos, T, rng)
@@ -166,7 +169,7 @@ function Carlo.sweep!(mc::DimerMC{:Worm}, ctx::Carlo.MCContext)
     else
         tot_changes = 0
         tot_retries = 0
-        worms = min(cld(N, (mc.Nw[]).val), Lx)
+        worms = min(cld(N, (mc.Nw[]).val), wormcap)
         for _ in 1:worms
             retries = 0
             pos = SVector(rand(rng, 1:Lx), rand(rng, 1:Ly))

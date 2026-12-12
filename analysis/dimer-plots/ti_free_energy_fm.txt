@@ -1,0 +1,71 @@
+Crystal / liquid free energies at full packing (n_m = 0) by thermodynamic integration from T = inf.
+
+  beta f_liq(beta) = -s_dim - ln Omega_eta + int_0^beta e_liq     (worm liquid, ti_runs.jl kind=liquid)
+  beta f_fr (beta) =        - ln Omega_eta + int_0^beta e_fr      (VBS dimers frozen, eta only; kind=frozen)
+  crystal = frozen + defect correction from the worm crystal (melt.jl, VBS start):
+  beta f_cr(beta) = beta f_fr(beta) - int_beta^beta0 (e_cr - e_fr) dbeta',   beta0 = 1/T0 (T0: e_cr = e_fr)
+  Delta(beta) := beta f_cr - beta f_liq  (Omega_eta cancels);  T_m: Delta = 0.
+  Shift of the old (liquid-based) monomer/dimer coexistence line below T_m:  delta(beta mu_c) = 2 Delta.
+
+s_dim = 0.4286 per site: triangular-lattice dimer entropy (Fendley, Moessner & Sondhi, PRB 66, 214513 (2002)).
+Tail beta in [0, beta_min]: polynomial fit of e(beta) on the highest-T points, integrated analytically;
+error = spread between quadratic and linear fits. Quadrature error = |pchip - trapezoid|.
+Statistical error: independent points, trapezoid weights.
+Below the lowest worm-liquid T the liquid energy comes from Patrick's heat-bath fm-anneal (beta mu = 20,
+L = 72) -- the same liquid branch the earlier coexistence TI used; flagged (may be glassy).
+Usage: python3 ti_free_energy.py TI_DIR WORM_DIR FM_ANNEAL_JSON OUTDIR
+
+CHECKS
+  L=24: liquid 34 runs, max VBS order 0.0021 (crystal 0.125), max n_m 0.0e+00; max tau_E 4.4 bins
+  L=24: frozen 40 runs, VBS order 0.1250-0.1250; C range 0.000-1.056, largest jump between neighbours 0.148 (smooth: no eta transition)
+  L=48: liquid 34 runs, max VBS order 0.0005 (crystal 0.125), max n_m 0.0e+00; max tau_E 5.0 bins
+  L=48: frozen 40 runs, VBS order 0.1250-0.1250; C range 0.000-1.050, largest jump between neighbours 0.165 (smooth: no eta transition)
+  frozen: L=24 vs L=48 energy difference, 40 temperatures: rms 1.13 sigma, max 2.3 sigma
+  liquid: L=24 vs L=48 energy difference, 34 temperatures: rms 1.05 sigma, max 2.6 sigma
+  worm crystal (VBS start, L=48) minus frozen-VBS energy:
+     T=0.005 |J| ( 0.57 K): +2.20e-07 +- 4.6e-07   VBS order 0.125
+     T=0.010 |J| ( 1.14 K): -3.88e-07 +- 1.3e-06   VBS order 0.125
+     T=0.015 |J| ( 1.72 K): -2.83e-06 +- 1.7e-06   VBS order 0.125
+     T=0.020 |J| ( 2.29 K): +4.72e-06 +- 1.7e-06   VBS order 0.125
+     T=0.025 |J| ( 2.86 K): +4.62e-06 +- 2.4e-06   VBS order 0.125
+     T=0.030 |J| ( 3.43 K): +8.01e-06 +- 2.4e-06   VBS order 0.125
+     T=0.035 |J| ( 4.00 K): -5.79e-06 +- 3.2e-06   VBS order 0.125
+     T=0.040 |J| ( 4.57 K): -4.27e-06 +- 3.1e-06   VBS order 0.125
+     T=0.045 |J| ( 5.15 K): +2.21e-05 +- 4.2e-06   VBS order 0.125
+     T=0.050 |J| ( 5.72 K): +4.34e-06 +- 6.0e-06   VBS order 0.125
+     T=0.055 |J| ( 6.29 K): +1.49e-05 +- 4.8e-06   VBS order 0.125
+     T=0.060 |J| ( 6.86 K): +6.27e-05 +- 2.8e-05   VBS order 0.124
+     T=0.065 |J| ( 7.43 K): +5.20e-04 +- 1.0e-04   VBS order 0.119
+     T=0.070 |J| ( 8.01 K): +7.78e-03 +- 6.0e-04   VBS order 0.048
+     T=0.075 |J| ( 8.58 K): +1.77e-02 +- 6.2e-05   VBS order 0.000
+  heat-bath anneal liquid (L=72, bm=20) vs worm liquid (L=48) at T=0.080 |J| (9.15 K): -4.1e-05 (anneal err 2e-05, n_m 4e-07)
+  heat-bath anneal liquid (L=72, bm=20) vs worm liquid (L=48) at T=0.110 |J| (12.58 K): +1.4e-05 (anneal err 1e-05, n_m 2e-07)
+
+INTEGRATION   (Delta = beta f_cr - beta f_liq;  s_dim = 0.4286)
+  L=24: Delta at the lowest liquid T (0.070 |J|, 8.01 K) = +0.22704  (no defect corr: +0.22731)
+     L=24 liquid: int_0^beta e at 0.070 |J| = -1.42000; stat 2.3e-04, pchip-trapezoid 2.5e-03, tail(quad vs lin) 6.2e-06
+     L=24 frozen: int_0^beta e at 0.070 |J| = -1.62129; stat 1.5e-04, pchip-trapezoid 5.5e-03, tail(quad vs lin) 5.7e-06
+  L=24: [crystal (with defects)] no crossing in the liquid range: Delta from +0.4283 to +0.2270
+  L=24: [frozen VBS only] no crossing in the liquid range: Delta from +0.4286 to +0.2273
+  L=48: Delta at the lowest liquid T (0.070 |J|, 8.01 K) = +0.22683  (no defect corr: +0.22720)
+     L=48 liquid: int_0^beta e at 0.070 |J| = -1.41991; stat 1.3e-04, pchip-trapezoid 2.4e-03, tail(quad vs lin) 6.8e-07
+     L=48 frozen: int_0^beta e at 0.070 |J| = -1.62131; stat 7.0e-05, pchip-trapezoid 5.5e-03, tail(quad vs lin) 1.4e-06
+  L=48: [crystal (with defects)] no crossing in the liquid range: Delta from +0.4282 to +0.2268
+  L=48: [frozen VBS only] no crossing in the liquid range: Delta from +0.4286 to +0.2272
+
+EXTENSION below the lowest worm-liquid T (0.070 |J|): liquid energy from heat-bath fm-anneal (L=72, beta mu=20)
+  L=24 [anneal liquid]: T_m = 0.0357 |J| = 4.08 K;  latent heat e_liq - e_cr = 0.0159 |J| per site
+  L=24 [anneal liquid - 5e-4]: T_m = 0.0351 |J| = 4.01 K;  latent heat e_liq - e_cr = 0.0153 |J| per site
+  L=24 [anneal liquid - 1e-3]: T_m = 0.0344 |J| = 3.94 K;  latent heat e_liq - e_cr = 0.0147 |J| per site
+  L=48 [anneal liquid]: T_m = 0.0357 |J| = 4.08 K;  latent heat e_liq - e_cr = 0.0159 |J| per site
+  L=48 [anneal liquid - 5e-4]: T_m = 0.0351 |J| = 4.01 K;  latent heat e_liq - e_cr = 0.0153 |J| per site
+  L=48 [anneal liquid - 1e-3]: T_m = 0.0345 |J| = 3.94 K;  latent heat e_liq - e_cr = 0.0147 |J| per site
+
+COEXISTENCE SHIFT (L=48): old line used the liquid; below T_m the crystal wins and delta(beta mu_c) = 2 Delta < 0
+  T = 0.0025 |J| ( 0.29 K): beta mu_c   171.54 ->   162.10  (shift -9.44)
+  T = 0.0050 |J| ( 0.57 K): beta mu_c    80.26 ->    74.74  (shift -5.52)
+  T = 0.0075 |J| ( 0.86 K): beta mu_c    50.16 ->    46.81  (shift -3.35)
+  T = 0.0100 |J| ( 1.14 K): beta mu_c    35.32 ->    33.01  (shift -2.31)
+  T = 0.0200 |J| ( 2.29 K): beta mu_c    13.66 ->    12.98  (shift -0.68)
+  T = 0.0300 |J| ( 3.43 K): beta mu_c     6.82 ->     6.65  (shift -0.17)
+  T = 0.0600 |J| ( 6.86 K): beta mu_c     0.63 ->     0.63  (shift +0.00)

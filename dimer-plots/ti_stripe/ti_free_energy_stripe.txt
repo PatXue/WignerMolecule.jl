@@ -1,0 +1,54 @@
+Crystal / liquid free energies at full packing (n_m = 0) by thermodynamic integration from T = inf.
+
+  beta f_liq(beta) = -s_dim - ln Omega_eta + int_0^beta e_liq     (worm liquid, ti_runs.jl kind=liquid)
+  beta f_fr (beta) =        - ln Omega_eta + int_0^beta e_fr      (VBS dimers frozen, eta only; kind=frozen)
+  crystal = frozen + defect correction from the worm crystal (melt.jl, VBS start):
+  beta f_cr(beta) = beta f_fr(beta) - int_beta^beta0 (e_cr - e_fr) dbeta',   beta0 = 1/T0 (T0: e_cr = e_fr)
+  Delta(beta) := beta f_cr - beta f_liq  (Omega_eta cancels);  T_m: Delta = 0.
+  Shift of the old (liquid-based) monomer/dimer coexistence line below T_m:  delta(beta mu_c) = 2 Delta.
+
+s_dim = 0.4286 per site: triangular-lattice dimer entropy (Fendley, Moessner & Sondhi, PRB 66, 214513 (2002)).
+Tail beta in [0, beta_min]: polynomial fit of e(beta) on the highest-T points, integrated analytically;
+error = spread between quadratic and linear fits. Quadrature error = |pchip - trapezoid|.
+Statistical error: independent points, trapezoid weights.
+Below the lowest worm-liquid T the liquid energy comes from Patrick's heat-bath fm-anneal (beta mu = 20,
+L = 72) -- the same liquid branch the earlier coexistence TI used; flagged (may be glassy).
+Usage: python3 ti_free_energy_point.py POINT TI_DIR WORM_DIR ANNEAL_JSON OUTDIR
+Generalization of ti_free_energy.py to any point (fm, stripe, vbs, afmfe); POINT=fm reproduces it.
+Sizes are taken from the data (e.g. L=24 only). Env overrides: T0 (|J|, below it e_cr = e_fr),
+TCRY_MAX (|J|, highest worm-crystal T used for the defect correction).
+
+POINT stripe  (1 |J| = 436.0 K);  sizes [24]
+CHECKS
+  L=24: liquid 12 runs, max VBS order 0.0039 (crystal 0.125), max n_m 0.0e+00; max tau_E 1.4 bins
+  L=24: frozen 14 runs, VBS order 0.1250-0.1250; C range 0.001-1.045, largest jump between neighbours 0.336 (smooth: no eta transition)
+  worm crystal (VBS start, L=48) minus frozen-VBS (L=24) energy:
+     T=0.005 |J| ( 2.18 K): -1.33e-06 +- 5.3e-07   VBS order 0.125
+     T=0.007 |J| ( 3.27 K): +2.67e-05 +- 8.1e-07   VBS order 0.125
+     T=0.010 |J| ( 4.36 K): +3.90e-05 +- 1.3e-06   VBS order 0.125
+     T=0.015 |J| ( 6.54 K): -9.01e-05 +- 2.9e-06   VBS order 0.125
+     T=0.018 |J| ( 7.63 K): +8.17e-05 +- 3.8e-06   VBS order 0.125
+     T=0.020 |J| ( 8.72 K): -3.17e-06 +- 4.4e-06   VBS order 0.125
+     T=0.028 |J| (11.99 K): -1.15e-04 +- 6.6e-06   VBS order 0.125
+     T=0.030 |J| (13.08 K): +9.75e-05 +- 6.0e-06   VBS order 0.125
+     T=0.033 |J| (14.17 K): +1.18e-04 +- 6.3e-06   VBS order 0.125
+     T=0.035 |J| (15.26 K): +2.33e-05 +- 7.4e-06   VBS order 0.125
+     T=0.040 |J| (17.44 K): -2.56e-04 +- 6.6e-06   VBS order 0.125
+     T=0.045 |J| (19.62 K): -3.77e-04 +- 9.8e-06   VBS order 0.125
+  T0 = 0.0050 |J| (2.18 K): e_cr = e_fr within 2e-5 below it;  crystal used up to 0.0451 |J| (19.66 K) (VBS order > 0.1)
+  heat-bath anneal liquid (L=72, bm=20) vs worm liquid (L=24) at T=0.030 |J| (13.08 K): -2.0e-04 (anneal err 1e-06, n_m 4e-04)
+  heat-bath anneal liquid (L=72, bm=20) vs worm liquid (L=24) at T=0.040 |J| (17.44 K): -2.0e-04 (anneal err 1e-06, n_m 4e-04)
+  heat-bath anneal liquid (L=72, bm=20) vs worm liquid (L=24) at T=0.060 |J| (26.16 K): -7.6e-04 (anneal err 6e-06, n_m 2e-06)
+  heat-bath anneal liquid (L=72, bm=20) vs worm liquid (L=24) at T=0.090 |J| (39.24 K): +2.8e-04 (anneal err 6e-06, n_m 2e-08)
+
+INTEGRATION   (Delta = beta f_cr - beta f_liq;  s_dim = 0.4286)
+  L=24: Delta at the lowest liquid T (0.030 |J|, 13.08 K) = +0.30695  (no defect corr: +0.30738)
+     L=24 liquid: int_0^beta e at 0.030 |J| = -7.81140; stat 2.9e-04, pchip-trapezoid 8.1e-02, tail(quad vs lin) 1.1e-04
+     L=24 frozen: int_0^beta e at 0.030 |J| = -7.93262; stat 3.3e-04, pchip-trapezoid 1.1e-01, tail(quad vs lin) 4.2e-05
+  L=24: [crystal (with defects)] no crossing in the liquid range: Delta from +0.4290 to +0.3069
+  L=24: [frozen VBS only] no crossing in the liquid range: Delta from +0.4286 to +0.3074
+
+EXTENSION below the lowest worm-liquid T (0.030 |J|): liquid energy from heat-bath stripe-anneal (L=72, beta mu=20)
+  L=24 [anneal liquid]: T_m = 0.0088 |J| = 3.82 K;  latent heat e_liq - e_cr = 0.0036 |J| per site
+  L=24 [anneal liquid - 5e-4]: T_m = 0.0079 |J| = 3.45 K;  latent heat e_liq - e_cr = 0.0031 |J| per site
+  L=24 [anneal liquid - 1e-3]: T_m = 0.0070 |J| = 3.05 K;  latent heat e_liq - e_cr = 0.0028 |J| per site

@@ -1,0 +1,180 @@
+blossom_ground_state.py -- fully packed DimerMC ground-state search (n_m = 0), units: couplings / H0 as in WignerParams(file, e_r, a_M)
+Generated 2026-12-11.
+
+MODEL CASE: (B). In total_energy (src/energy.jl) every nearest-neighbour bond carries the eta-only part of bond_energy
+(J_EzEz, J_EMEP, J_EMEM terms), whether or not it is a dimer bond; get_sdot (src/DimerMC/energy.jl) only switches the
+ssfactor part (-3/4 on dimer bonds, 0 on other bonds at full packing). So eta couples different dimers; blossom is exact only at fixed eta.
+
+VALIDATION (T=0, fixed covering, etas relaxed) vs MC at T=0.0025 (difference = equipartition, 2 eta d.o.f./site -> +T = +0.0025):
+  fm:     vbs -0.284174 (+T -> -0.28167; MC -0.2817)  zigzag -0.256445 (-0.25394; MC -0.2539)  nematic -0.254289 (-0.25179; MC -0.2518)
+  stripe: vbs -0.343784 (-0.34128; MC -0.3413)  nematic -0.338490 (-0.33599; MC -0.336)  zigzag -0.336399 (-0.33390; MC -0.3339)
+  vbs:    vbs -0.546066 (-0.54357; MC -0.5436)  zigzag -0.492701 (-0.49020; MC -0.4902)
+  afmfe:  zigzag -0.763752 (-0.76125; MC -0.7613)  vbs -0.755499 (-0.75300; MC -0.753)  nematic -0.738635 (-0.73614; MC -0.7361)
+
+Sections below: summary_a (fm, stripe), summary_b (vbs, afmfe): exhaustive periodic-cell enumeration (n<=16) + alternating
+minimisation at L=12,24 (3 seeds + 30 random starts + basin hopping); summary_L48: fm at L=48.
+=== point fm WignerParams(5, 9): exhaustive periodic coverings, cells n <= 16 sites
+    n= 2: 6 coverings (mod translations); best so far -0.254289
+    n= 4: 27 coverings (mod translations); best so far -0.284174
+    n= 6: 66 coverings (mod translations); best so far -0.284174
+    n= 8: 159 coverings (mod translations); best so far -0.284174
+    n=10: 294 coverings (mod translations); best so far -0.284174
+    n=12: 973 coverings (mod translations); best so far -0.284174
+    n=14: 1530 coverings (mod translations); best so far -0.284174
+    n=16: 4305 coverings (mod translations); best so far -0.284174
+    E=-0.284174  n=12 cell(a,b,c)=(12, 1, 1)  orient. fractions (np.float64(0.5), np.float64(0.0), np.float64(0.5))  (#cells with this E: 45)
+    E=-0.281060  n=14 cell(a,b,c)=(14, 7, 1)  orient. fractions (np.float64(0.429), np.float64(0.571), np.float64(0.0))  (#cells with this E: 6)
+    E=-0.279814  n=10 cell(a,b,c)=(2, 0, 5)  orient. fractions (np.float64(0.0), np.float64(0.6), np.float64(0.4))  (#cells with this E: 6)
+    E=-0.279328  n=14 cell(a,b,c)=(7, 6, 2)  orient. fractions (np.float64(0.0), np.float64(0.429), np.float64(0.571))  (#cells with this E: 6)
+    E=-0.278772  n=16 cell(a,b,c)=(2, 0, 8)  orient. fractions (np.float64(0.0), np.float64(0.5), np.float64(0.5))  (#cells with this E: 6)
+    E=-0.278765  n=16 cell(a,b,c)=(2, 1, 8)  orient. fractions (np.float64(0.0), np.float64(0.625), np.float64(0.375))  (#cells with this E: 6)
+  time 15.5s
+=== point fm WignerParams(5, 9)  H0=9.8556  L=12  N=144
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.179123   E(fixed covering, etas relaxed, T=0) = -0.284174
+  candidate zigzag  : E(init etas, as init_*_eta!) = +0.249566   E(fixed covering, etas relaxed, T=0) = -0.256445
+  candidate nematic : E(init etas, as init_*_eta!) = +0.249566   E(fixed covering, etas relaxed, T=0) = -0.254289
+  alternating min: 37 starts; best E0 = -0.284174 (from seed-vbs, 2 it)
+    distribution: min -0.284174  median -0.260562  max -0.254289; within 1e-6 of best: 2/37
+    per start: seed-vbs:-0.28417, hop(seed-vbs,acc0):-0.28417, hop(noisyanneal,acc3):-0.26545, hop(randcov+randeta,acc2):-0.26475, noisyanneal:-0.26474, randeta:-0.26445, hop(randeta,acc0):-0.26445, randcov+randeta:-0.26350, noisyanneal:-0.26253, randcov+randeta:-0.26230, randcov+randeta:-0.26213, randeta:-0.26209, randeta:-0.26158, noisyanneal:-0.26156, noisyanneal:-0.26122, noisyanneal:-0.26103, randeta:-0.26090, randeta:-0.26060, randeta:-0.26056, randcov+randeta:-0.26054, randeta:-0.26047, randeta:-0.26013, randcov+randeta:-0.26008, noisyanneal:-0.25990, randcov+randeta:-0.25980, noisyanneal:-0.25940, randcov+randeta:-0.25891, randcov+randeta:-0.25890, randeta:-0.25880, randcov+randeta:-0.25835, randeta:-0.25812, noisyanneal:-0.25796, noisyanneal:-0.25787, randcov+randeta:-0.25745, noisyanneal:-0.25683, seed-zigzag:-0.25644, seed-nematic:-0.25429
+  best candidate vbs -0.284174;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 1.000, zigzag 0.250
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(6, 9, 9.0), (0, 6, 9.0), (6, 3, 9.0)], [(6, 9, 9.0), (0, 6, 9.0), (6, 3, 9.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 13.2s
+=== point fm WignerParams(5, 9)  H0=9.8556  L=24  N=576
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.179123   E(fixed covering, etas relaxed, T=0) = -0.284174
+  candidate zigzag  : E(init etas, as init_*_eta!) = +0.249566   E(fixed covering, etas relaxed, T=0) = -0.256445
+  candidate nematic : E(init etas, as init_*_eta!) = +0.249566   E(fixed covering, etas relaxed, T=0) = -0.254289
+  alternating min: 37 starts; best E0 = -0.284174 (from seed-vbs, 2 it)
+    distribution: min -0.284174  median -0.260717  max -0.254289; within 1e-6 of best: 2/37
+    per start: seed-vbs:-0.28417, hop(seed-vbs,acc0):-0.28417, hop(noisyanneal,acc10):-0.26379, hop(randcov+randeta,acc6):-0.26377, randcov+randeta:-0.26249, hop(noisyanneal,acc2):-0.26249, noisyanneal:-0.26239, noisyanneal:-0.26228, randeta:-0.26203, noisyanneal:-0.26191, randcov+randeta:-0.26179, randcov+randeta:-0.26170, randcov+randeta:-0.26169, randcov+randeta:-0.26107, randeta:-0.26090, noisyanneal:-0.26081, noisyanneal:-0.26078, noisyanneal:-0.26075, randeta:-0.26072, noisyanneal:-0.26069, randcov+randeta:-0.26062, noisyanneal:-0.26055, randeta:-0.26052, randcov+randeta:-0.26049, noisyanneal:-0.26048, randeta:-0.26046, randeta:-0.26031, randeta:-0.26016, randcov+randeta:-0.25991, randcov+randeta:-0.25985, randeta:-0.25979, noisyanneal:-0.25963, randcov+randeta:-0.25938, randeta:-0.25928, randeta:-0.25870, seed-zigzag:-0.25644, seed-nematic:-0.25429
+  best candidate vbs -0.284174;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 1.000, zigzag 0.250
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(12, 18, 36.0), (12, 6, 36.0), (0, 12, 36.0)], [(12, 18, 36.0), (12, 6, 36.0), (0, 12, 36.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 204.6s
+=== point stripe WignerParams(5, 6): exhaustive periodic coverings, cells n <= 16 sites
+    n= 2: 6 coverings (mod translations); best so far -0.338490
+    n= 4: 27 coverings (mod translations); best so far -0.343784
+    n= 6: 66 coverings (mod translations); best so far -0.343784
+    n= 8: 159 coverings (mod translations); best so far -0.343784
+    n=10: 294 coverings (mod translations); best so far -0.343784
+    n=12: 973 coverings (mod translations); best so far -0.343784
+    n=14: 1530 coverings (mod translations); best so far -0.343784
+    n=16: 4305 coverings (mod translations); best so far -0.343784
+    E=-0.343784  n=12 cell(a,b,c)=(4, 2, 3)  orient. fractions (np.float64(0.5), np.float64(0.5), np.float64(0.0))  (#cells with this E: 45)
+    E=-0.343392  n=14 cell(a,b,c)=(14, 1, 1)  orient. fractions (np.float64(0.571), np.float64(0.0), np.float64(0.429))  (#cells with this E: 6)
+    E=-0.343236  n=10 cell(a,b,c)=(10, 8, 1)  orient. fractions (np.float64(0.6), np.float64(0.4), np.float64(0.0))  (#cells with this E: 6)
+    E=-0.343114  n=16 cell(a,b,c)=(8, 7, 2)  orient. fractions (np.float64(0.0), np.float64(0.5), np.float64(0.5))  (#cells with this E: 3)
+    E=-0.343100  n=16 cell(a,b,c)=(8, 7, 2)  orient. fractions (np.float64(0.0), np.float64(0.625), np.float64(0.375))  (#cells with this E: 6)
+    E=-0.343099  n=16 cell(a,b,c)=(8, 7, 2)  orient. fractions (np.float64(0.0), np.float64(0.5), np.float64(0.5))  (#cells with this E: 3)
+  time 44.4s
+=== point stripe WignerParams(5, 6)  H0=37.5588  L=12  N=144
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.301627   E(fixed covering, etas relaxed, T=0) = -0.343784
+  candidate zigzag  : E(init etas, as init_*_eta!) = +0.693759   E(fixed covering, etas relaxed, T=0) = -0.336399
+  candidate nematic : E(init etas, as init_*_eta!) = +0.693759   E(fixed covering, etas relaxed, T=0) = -0.338490
+  alternating min: 37 starts; best E0 = -0.343784 (from seed-vbs, 2 it)
+    distribution: min -0.343784  median -0.340127  max -0.336399; within 1e-6 of best: 2/37
+    per start: seed-vbs:-0.34378, hop(seed-vbs,acc0):-0.34378, hop(randeta,acc1):-0.34107, randeta:-0.34102, hop(randeta,acc2):-0.34072, hop(noisyanneal,acc1):-0.34062, randeta:-0.34061, noisyanneal:-0.34059, randeta:-0.34052, randcov+randeta:-0.34050, randeta:-0.34045, noisyanneal:-0.34043, randcov+randeta:-0.34041, randcov+randeta:-0.34037, randeta:-0.34026, randeta:-0.34026, noisyanneal:-0.34022, noisyanneal:-0.34013, randeta:-0.34013, randeta:-0.34012, randcov+randeta:-0.34007, randcov+randeta:-0.34006, noisyanneal:-0.33995, noisyanneal:-0.33990, randcov+randeta:-0.33981, randcov+randeta:-0.33979, noisyanneal:-0.33974, randcov+randeta:-0.33973, noisyanneal:-0.33967, noisyanneal:-0.33962, noisyanneal:-0.33959, randeta:-0.33958, randeta:-0.33957, randcov+randeta:-0.33956, randcov+randeta:-0.33954, seed-nematic:-0.33849, seed-zigzag:-0.33640
+  best candidate vbs -0.343784;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 1.000, zigzag 0.250
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(6, 9, 9.0), (0, 6, 9.0), (6, 3, 9.0)], [(6, 9, 9.0), (0, 6, 9.0), (6, 3, 9.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 13.2s
+=== point stripe WignerParams(5, 6)  H0=37.5588  L=24  N=576
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.301627   E(fixed covering, etas relaxed, T=0) = -0.343784
+  candidate zigzag  : E(init etas, as init_*_eta!) = +0.693759   E(fixed covering, etas relaxed, T=0) = -0.336399
+  candidate nematic : E(init etas, as init_*_eta!) = +0.693759   E(fixed covering, etas relaxed, T=0) = -0.338490
+  alternating min: 37 starts; best E0 = -0.343784 (from seed-vbs, 2 it)
+    distribution: min -0.343784  median -0.340144  max -0.336399; within 1e-6 of best: 2/37
+    per start: seed-vbs:-0.34378, hop(seed-vbs,acc0):-0.34378, hop(randeta,acc3):-0.34058, hop(randeta,acc7):-0.34052, randeta:-0.34051, hop(noisyanneal,acc5):-0.34048, noisyanneal:-0.34041, randeta:-0.34035, randeta:-0.34033, randcov+randeta:-0.34031, randeta:-0.34028, randcov+randeta:-0.34025, randcov+randeta:-0.34024, noisyanneal:-0.34024, randcov+randeta:-0.34024, randeta:-0.34021, noisyanneal:-0.34015, noisyanneal:-0.34015, randeta:-0.34014, noisyanneal:-0.34013, randcov+randeta:-0.34012, randeta:-0.34010, randcov+randeta:-0.34008, randeta:-0.34008, randcov+randeta:-0.34007, noisyanneal:-0.34002, noisyanneal:-0.34002, randcov+randeta:-0.33997, randeta:-0.33996, randeta:-0.33996, noisyanneal:-0.33996, noisyanneal:-0.33989, randcov+randeta:-0.33987, randcov+randeta:-0.33985, noisyanneal:-0.33981, seed-nematic:-0.33849, seed-zigzag:-0.33640
+  best candidate vbs -0.343784;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 1.000, zigzag 0.250
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(12, 18, 36.0), (12, 6, 36.0), (0, 12, 36.0)], [(12, 18, 36.0), (12, 6, 36.0), (0, 12, 36.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 209.6s
+=== point vbs WignerParams(10, 7): exhaustive periodic coverings, cells n <= 16 sites
+    n= 2: 6 coverings (mod translations); best so far -0.492352
+    n= 4: 27 coverings (mod translations); best so far -0.546066
+    n= 6: 66 coverings (mod translations); best so far -0.546066
+    n= 8: 159 coverings (mod translations); best so far -0.546066
+    n=10: 294 coverings (mod translations); best so far -0.546066
+    n=12: 973 coverings (mod translations); best so far -0.546066
+    n=14: 1530 coverings (mod translations); best so far -0.546066
+    n=16: 4305 coverings (mod translations); best so far -0.546066
+    E=-0.546066  n=4 cell(a,b,c)=(2, 1, 2)  orient. fractions (np.float64(0.0), np.float64(0.5), np.float64(0.5))  (#cells with this E: 45)
+    E=-0.539278  n=14 cell(a,b,c)=(2, 0, 7)  orient. fractions (np.float64(0.0), np.float64(0.429), np.float64(0.571))  (#cells with this E: 6)
+    E=-0.537293  n=14 cell(a,b,c)=(14, 12, 1)  orient. fractions (np.float64(0.429), np.float64(0.571), np.float64(0.0))  (#cells with this E: 6)
+    E=-0.536563  n=10 cell(a,b,c)=(10, 4, 1)  orient. fractions (np.float64(0.6), np.float64(0.0), np.float64(0.4))  (#cells with this E: 6)
+    E=-0.534187  n=16 cell(a,b,c)=(2, 0, 8)  orient. fractions (np.float64(0.0), np.float64(0.5), np.float64(0.5))  (#cells with this E: 3)
+    E=-0.534187  n=16 cell(a,b,c)=(2, 1, 8)  orient. fractions (np.float64(0.0), np.float64(0.625), np.float64(0.375))  (#cells with this E: 6)
+  time 12.8s
+=== point vbs WignerParams(10, 7)  H0=41.2164  L=12  N=144
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.423355   E(fixed covering, etas relaxed, T=0) = -0.546066
+  candidate zigzag  : E(init etas, as init_*_eta!) = -0.004443   E(fixed covering, etas relaxed, T=0) = -0.492701
+  candidate nematic : E(init etas, as init_*_eta!) = -0.004443   E(fixed covering, etas relaxed, T=0) = -0.492352
+  alternating min: 37 starts; best E0 = -0.546066 (from seed-vbs, 2 it)
+    distribution: min -0.546066  median -0.502245  max -0.492352; within 1e-6 of best: 2/37
+    per start: seed-vbs:-0.54607, hop(seed-vbs,acc0):-0.54607, hop(noisyanneal,acc2):-0.51489, noisyanneal:-0.51336, hop(noisyanneal,acc3):-0.50858, noisyanneal:-0.50734, randeta:-0.50691, hop(randeta,acc0):-0.50691, randeta:-0.50591, randcov+randeta:-0.50579, randcov+randeta:-0.50565, randcov+randeta:-0.50530, randcov+randeta:-0.50519, noisyanneal:-0.50512, noisyanneal:-0.50404, noisyanneal:-0.50389, randcov+randeta:-0.50355, noisyanneal:-0.50323, noisyanneal:-0.50224, noisyanneal:-0.50190, noisyanneal:-0.50140, randcov+randeta:-0.50113, randcov+randeta:-0.50111, randeta:-0.50099, noisyanneal:-0.50076, randcov+randeta:-0.50042, randeta:-0.50034, randeta:-0.49994, randcov+randeta:-0.49962, randcov+randeta:-0.49898, randeta:-0.49853, randeta:-0.49851, randeta:-0.49815, randeta:-0.49787, randeta:-0.49618, seed-zigzag:-0.49270, seed-nematic:-0.49235
+  best candidate vbs -0.546066;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 1.000, zigzag 0.250
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(6, 9, 9.0), (0, 6, 9.0), (6, 3, 9.0)], [(6, 9, 9.0), (0, 6, 9.0), (6, 3, 9.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 13.6s
+=== point vbs WignerParams(10, 7)  H0=41.2164  L=24  N=576
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.423355   E(fixed covering, etas relaxed, T=0) = -0.546066
+  candidate zigzag  : E(init etas, as init_*_eta!) = -0.004443   E(fixed covering, etas relaxed, T=0) = -0.492701
+  candidate nematic : E(init etas, as init_*_eta!) = -0.004443   E(fixed covering, etas relaxed, T=0) = -0.492352
+  alternating min: 37 starts; best E0 = -0.546066 (from seed-vbs, 2 it)
+    distribution: min -0.546066  median -0.502493  max -0.492352; within 1e-6 of best: 2/37
+    per start: seed-vbs:-0.54607, hop(seed-vbs,acc0):-0.54607, hop(randeta,acc3):-0.50813, randeta:-0.50690, hop(randcov+randeta,acc5):-0.50634, hop(randeta,acc2):-0.50519, randcov+randeta:-0.50504, randeta:-0.50493, noisyanneal:-0.50447, randeta:-0.50443, noisyanneal:-0.50429, noisyanneal:-0.50387, noisyanneal:-0.50364, noisyanneal:-0.50328, randeta:-0.50312, noisyanneal:-0.50301, randcov+randeta:-0.50283, randeta:-0.50255, noisyanneal:-0.50249, randcov+randeta:-0.50227, randeta:-0.50222, randcov+randeta:-0.50217, randeta:-0.50207, noisyanneal:-0.50183, randcov+randeta:-0.50169, noisyanneal:-0.50165, randeta:-0.50145, randeta:-0.50136, randcov+randeta:-0.50087, randcov+randeta:-0.50057, randcov+randeta:-0.50050, noisyanneal:-0.50010, randeta:-0.50009, randcov+randeta:-0.49990, randcov+randeta:-0.49761, seed-zigzag:-0.49270, seed-nematic:-0.49235
+  best candidate vbs -0.546066;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 1.000, zigzag 0.250
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(12, 18, 36.0), (12, 6, 36.0), (0, 12, 36.0)], [(12, 18, 36.0), (12, 6, 36.0), (0, 12, 36.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 210.0s
+=== point afmfe WignerParams(11, 10): exhaustive periodic coverings, cells n <= 16 sites
+    n= 2: 6 coverings (mod translations); best so far -0.738635
+    n= 4: 27 coverings (mod translations); best so far -0.763752
+    n= 6: 66 coverings (mod translations); best so far -0.763752
+    n= 8: 159 coverings (mod translations); best so far -0.763752
+    n=10: 294 coverings (mod translations); best so far -0.763752
+    n=12: 973 coverings (mod translations); best so far -0.763752
+    n=14: 1530 coverings (mod translations); best so far -0.763752
+    n=16: 4305 coverings (mod translations); best so far -0.763752
+    E=-0.763752  n=8 cell(a,b,c)=(8, 4, 1)  orient. fractions (np.float64(0.5), np.float64(0.5), np.float64(0.0))  (#cells with this E: 45)
+    E=-0.761782  n=14 cell(a,b,c)=(7, 2, 2)  orient. fractions (np.float64(0.571), np.float64(0.0), np.float64(0.429))  (#cells with this E: 6)
+    E=-0.761505  n=16 cell(a,b,c)=(4, 2, 4)  orient. fractions (np.float64(0.5), np.float64(0.25), np.float64(0.25))  (#cells with this E: 3)
+    E=-0.761325  n=16 cell(a,b,c)=(4, 2, 4)  orient. fractions (np.float64(0.0), np.float64(0.5), np.float64(0.5))  (#cells with this E: 3)
+    E=-0.760982  n=16 cell(a,b,c)=(4, 2, 4)  orient. fractions (np.float64(0.5), np.float64(0.25), np.float64(0.25))  (#cells with this E: 3)
+    E=-0.760956  n=16 cell(a,b,c)=(4, 1, 4)  orient. fractions (np.float64(0.5), np.float64(0.125), np.float64(0.375))  (#cells with this E: 6)
+  time 14.8s
+=== point afmfe WignerParams(11, 10)  H0=32.9854  L=12  N=144
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.046358   E(fixed covering, etas relaxed, T=0) = -0.755499
+  candidate zigzag  : E(init etas, as init_*_eta!) = -0.735088   E(fixed covering, etas relaxed, T=0) = -0.763752
+  candidate nematic : E(init etas, as init_*_eta!) = -0.735088   E(fixed covering, etas relaxed, T=0) = -0.738635
+  alternating min: 37 starts; best E0 = -0.763752 (from seed-zigzag, 2 it)
+    distribution: min -0.763752  median -0.747526  max -0.738635; within 1e-6 of best: 1/37
+    per start: seed-zigzag:-0.76375, seed-vbs:-0.75550, hop(seed-vbs,acc0):-0.75550, randcov+randeta:-0.75144, hop(randcov+randeta,acc0):-0.75144, randeta:-0.75086, hop(randeta,acc0):-0.75086, randeta:-0.74967, hop(randeta,acc0):-0.74967, noisyanneal:-0.74898, noisyanneal:-0.74866, noisyanneal:-0.74851, noisyanneal:-0.74835, randeta:-0.74800, randcov+randeta:-0.74790, randcov+randeta:-0.74783, randeta:-0.74774, randeta:-0.74763, randeta:-0.74753, randeta:-0.74752, noisyanneal:-0.74745, randcov+randeta:-0.74736, noisyanneal:-0.74725, randcov+randeta:-0.74717, randeta:-0.74702, randcov+randeta:-0.74673, randcov+randeta:-0.74669, noisyanneal:-0.74662, randcov+randeta:-0.74630, noisyanneal:-0.74624, randcov+randeta:-0.74605, randeta:-0.74580, randeta:-0.74578, randcov+randeta:-0.74551, noisyanneal:-0.74478, noisyanneal:-0.74459, seed-nematic:-0.73864
+  best candidate zigzag -0.763752;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 0.250, zigzag 1.000
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(0, 6, 9.0), (0, 3, 9.0), (0, 9, 9.0)], [(0, 6, 9.0), (0, 3, 9.0), (0, 9, 9.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 13.3s
+=== point afmfe WignerParams(11, 10)  H0=32.9854  L=24  N=576
+  candidate vbs     : E(init etas, as init_*_eta!) = -0.046358   E(fixed covering, etas relaxed, T=0) = -0.755499
+  candidate zigzag  : E(init etas, as init_*_eta!) = -0.735088   E(fixed covering, etas relaxed, T=0) = -0.763752
+  candidate nematic : E(init etas, as init_*_eta!) = -0.735088   E(fixed covering, etas relaxed, T=0) = -0.738635
+  alternating min: 37 starts; best E0 = -0.763752 (from seed-zigzag, 2 it)
+    distribution: min -0.763752  median -0.747964  max -0.738635; within 1e-6 of best: 1/37
+    per start: seed-zigzag:-0.76375, seed-vbs:-0.75550, hop(seed-vbs,acc0):-0.75550, hop(randcov+randeta,acc5):-0.74982, hop(noisyanneal,acc1):-0.74962, noisyanneal:-0.74958, hop(randeta,acc4):-0.74923, randcov+randeta:-0.74898, randeta:-0.74874, noisyanneal:-0.74871, randcov+randeta:-0.74841, noisyanneal:-0.74835, randcov+randeta:-0.74811, randeta:-0.74810, randeta:-0.74809, noisyanneal:-0.74807, noisyanneal:-0.74806, noisyanneal:-0.74802, noisyanneal:-0.74796, randeta:-0.74783, randeta:-0.74778, randeta:-0.74776, randcov+randeta:-0.74773, randeta:-0.74773, randcov+randeta:-0.74767, randeta:-0.74766, noisyanneal:-0.74759, noisyanneal:-0.74758, randcov+randeta:-0.74725, randeta:-0.74716, randcov+randeta:-0.74707, randcov+randeta:-0.74698, noisyanneal:-0.74694, randcov+randeta:-0.74679, randeta:-0.74666, randcov+randeta:-0.74654, seed-nematic:-0.73864
+  best candidate zigzag -0.763752;  gap E_cand - E0 = +0.00e+00
+  best covering: orientation fractions (a1,a2,a3)=(0.000,0.500,0.500); max overlap with vbs 0.250, zigzag 1.000
+    dimer S(q) peaks per orientation [(qx,qy) in units 2pi/L, S]: [[], [(0, 6, 36.0), (0, 18, 36.0), (0, 12, 36.0)], [(0, 6, 36.0), (0, 18, 36.0), (0, 12, 36.0)]]
+    eta: <|eta_z|>=0.0000; distinct eta vectors (rounded 1e-3): 4
+  time 210.7s
+
+=== point fm L=48 (N=2304), quick check:
+  seed-vbs: alternation -0.179123 -> -0.284174, blossom at relaxed VBS etas returns the VBS covering (overlap 1.000)
+  seed-zigzag: -> -0.256445 (fixed point)
+  one random-eta start: -0.260687
