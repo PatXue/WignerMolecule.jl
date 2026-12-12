@@ -198,7 +198,7 @@ for i in 1:4
         sch_subf[cld(i, cols), mod1(i, cols)],
         title=titles[i],
         aspect=DataAspect(),
-        limits=((-pad[1], L/2+pad[1]), (-pad[2]-0.2, 2√3+pad[2]))
+        limits=((1-pad[1], L/2+pad[1]), (-pad[2]-0.2, 2√3+pad[2]))
     )
     # hidespines!(ax)
     hidedecorations!(ax)
