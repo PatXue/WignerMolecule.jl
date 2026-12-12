@@ -158,7 +158,7 @@ fig = Figure(size=(2width, 1.2width), figure_padding=1, fontsize=9pt)
 sch_subf = fig[1,2] = GridLayout()
 cols = 2
 markersize = 9pt
-bondwidth = 2pt
+bondwidth = pt
 pad = (0.1, 0.1)
 
 oriented_disps = ([1,0], [-1,1], [0,-1])
@@ -173,11 +173,24 @@ titles = [
     L"AFM-FE $\eta^{zz}(\Gamma)$",
     L"AFM-AFE $\eta^{zz}(\Gamma)$",
 ]
+
 spins = [
     _ -> 1,
     pos -> (-1)^(div(pos[1], 2, RoundDown)),
     pos -> (-1)^(pos[1]),
     pos -> (-1)^(pos[1] + div(pos[2], 2, RoundDown)),
+]
+etasigns = [
+    _ -> 1,
+    pos -> (-1)^(pos[1]),
+    _ -> 1,
+    pos -> (-1)^(div(pos[2], 2, RoundDown)),
+]
+etadirs = [
+    [0, 0],
+    [1/2, √3/2],
+    [1/2, √3/2],
+    [0, 1],
 ]
 
 for i in 1:4
@@ -191,12 +204,27 @@ for i in 1:4
     hidedecorations!(ax)
 
     for pos in lattice, a in oriented_disps
-        lines!([Tuple(pos), Tuple(pos .+ idxtoreal(a))]; linewidth=0.5bondwidth, color=:snow2)
+        lines!([Tuple(pos), Tuple(pos .+ idxtoreal(a))]; linewidth=bondwidth, color=:snow2)
     end
-    scatter!(ax, lattice; marker=:circle, markersize, color=:black)
-    scatter!(ax, lattice; marker=:circle, markersize=0.7markersize, color=:white)
+    scatter!(ax, lattice; markersize, color=:black)
+    scatter!(ax, lattice; markersize=0.8markersize, color=:white)
     downspins = spins[i].(idx_lattice) .== -1
     scatter!(ax, lattice[downspins]; marker=:xcross, markersize=0.5markersize, color=:black)
+
+    if i == 1 # FM
+        scatter!(ax, lattice; markersize=0.7markersize, color=:purple)
+        scatter!(ax, lattice; markersize=0.6markersize, color=:white)
+        scatter!(ax, lattice; markersize=0.4markersize, color=:purple)
+    else
+        signs = etasigns[i].(idx_lattice)
+        etas = Ref(etadirs[i]) .* signs
+        arrows2d!(
+            ax, lattice, etas;
+            color=:purple, lengthscale=0.7,
+            shaftwidth=bondwidth,
+            tiplength=3pt, tipwidth=3bondwidth,
+        )
+    end
 end
 
 rowgap!(sch_subf, 5)
