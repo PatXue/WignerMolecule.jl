@@ -110,15 +110,15 @@ poly!(
 )
 points = [(0.5, √3/2), (1.25, √3/4), (0.5, √3), (-0.25, √3/4)]
 names = [L"\Gamma", L"M", L"M'", L"M''"]
-aligns = [(:right, :center), (:right, :center), (:left, :top), (:left, :center)]
-offsets = [(-1,2), (-3,0), (0,0), (2,0)]
+aligns = [(:left, :center), (:right, :center), (:center, :top), (:left, :center)]
+offsets = [(2,0), (-3,0), (0,0), (2,0)]
 scatter!(ax, points, markersize=2pt, color=:black)
 text!(ax, points, text=names, align=aligns, offset=offsets)
 Label(subf[2,1][1,2,TopLeft()], "(b)", tellwidth=false, padding=(20,0,0,0))
 
 Label(fig[1,1,TopLeft()], "(a)")
-Label(fig[1,1,Left()], L"J_z", padding=(10,0,200,0), tellwidth=false, tellheight=false)
-Label(subf[1,1,Bottom()], L"J_+", padding=(180,0,-10,0), tellwidth=false, tellheight=false)
+Label(fig[1,1,TopLeft()], L"J_z", padding=(25,0,0,20), tellwidth=false, tellheight=false)
+Label(subf[1,1,BottomRight()], L"J_+", padding=(0,20,-10,0), tellwidth=false, tellheight=false)
 rowsize!(subf, 1, Relative(0.72))
 rowgap!(subf, 5)
 
@@ -209,7 +209,7 @@ for i in 1:3
     end
 end
 
-Label(subf[:,1,Top()], "(b)")
+Label(subf[:,1,Top()], "(c)")
 colsize!(subf, 1, 0.1pt)
 
 rowgap!(fig.layout, 5)
