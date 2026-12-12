@@ -90,7 +90,7 @@ linesegments!(
     linestyle=:dash, linewidth=0.5pt, color=:red
 )
 
-Legend(subf[2,1],
+Legend(subf[2,1][1,1],
     [PolyElement(; color) for color in Makie.wong_colors()[1:3]],
     [L"Stripe $\langle\eta^{+-}(M)\rangle$",
     L"FM $\langle\eta^{zz}(\Gamma)\rangle$",
@@ -100,6 +100,22 @@ Legend(subf[2,1],
     tellwidth=false, tellheight=true,
     halign=:left, valign=:bottom,
 )
+
+ax = Axis(subf[2,1][1,2], aspect=DataAspect())
+hidespines!(ax)
+hidedecorations!(ax)
+poly!(
+    ax, [(0,0), (1,0), (1.5, √3/2), (1, √3), (0, √3), (-0.5, √3/2)];
+    color=Makie.wong_colors(0.5)[1]
+)
+points = [(0.5, √3/2), (1.25, √3/4), (0.5, √3), (-0.25, √3/4)]
+names = [L"\Gamma", L"M", L"M'", L"M''"]
+aligns = [(:right, :center), (:right, :center), (:left, :top), (:left, :center)]
+offsets = [(-1,2), (-3,0), (0,0), (2,0)]
+scatter!(ax, points, markersize=2pt, color=:black)
+text!(ax, points, text=names, align=aligns, offset=offsets)
+Label(subf[2,1][1,2,TopLeft()], "(b)", tellwidth=false, padding=(20,0,0,0))
+
 Label(fig[1,1,TopLeft()], "(a)")
 Label(fig[1,1,Left()], L"J_z", padding=(10,0,200,0), tellwidth=false, tellheight=false)
 Label(subf[1,1,Bottom()], L"J_+", padding=(180,0,-10,0), tellwidth=false, tellheight=false)
