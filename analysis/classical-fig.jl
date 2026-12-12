@@ -157,9 +157,9 @@ fig = Figure(size=(2width, 1.2width), figure_padding=1, fontsize=9pt)
 ## Subplot of phase schematics
 sch_subf = fig[1,2] = GridLayout()
 cols = 2
-markersize = 4pt
+markersize = 9pt
 bondwidth = 2pt
-pad = 0.1
+pad = (0.1, 0.1)
 
 oriented_disps = ([1,0], [-1,1], [0,-1])
 idxtoreal(v) = v[1] * [1, 0] + v[2] * [1/2, √3/2]
@@ -173,13 +173,19 @@ titles = [
     L"AFM-FE $\eta^{zz}(\Gamma)$",
     L"AFM-AFE $\eta^{zz}(\Gamma)$",
 ]
+spins = [
+    _ -> 1,
+    pos -> (-1)^(div(pos[1], 2, RoundDown)),
+    pos -> (-1)^(pos[1]),
+    pos -> (-1)^(pos[1] + div(pos[2], 2, RoundDown)),
+]
 
 for i in 1:4
     local ax = Axis(
         sch_subf[cld(i, cols), mod1(i, cols)],
         title=titles[i],
         aspect=DataAspect(),
-        limits=((-L/4-pad, L/4+pad), (-L/4-pad, L/4+pad))
+        limits=((-L/3-pad[1], L/3+pad[1]), (-L/4-pad[2], L/4+pad[2]))
     )
     # hidespines!(ax)
     hidedecorations!(ax)
@@ -187,7 +193,10 @@ for i in 1:4
     for pos in lattice, a in oriented_disps
         lines!([Tuple(pos), Tuple(pos .+ idxtoreal(a))]; linewidth=0.5bondwidth, color=:snow2)
     end
-    scatter!(ax, lattice; markersize)
+    scatter!(ax, lattice; marker=:circle, markersize, color=:black)
+    scatter!(ax, lattice; marker=:circle, markersize=0.7markersize, color=:white)
+    downspins = spins[i].(idx_lattice) .== -1
+    scatter!(ax, lattice[downspins]; marker=:xcross, markersize=0.5markersize, color=:black)
 end
 
 rowgap!(sch_subf, 5)
