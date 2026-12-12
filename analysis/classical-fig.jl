@@ -169,9 +169,9 @@ idx_lattice = [[i,j] for i in -L/2:L/2 for j in -L/2:L/2]
 lattice = Tuple.(idxtoreal.(idx_lattice))
 titles = [
     L"FM $\langle\eta^{zz}(\Gamma)\rangle$",
-    L"Stripe $\langle\eta^{xx}(M)\rangle$",
-    L"AFM-FE $\langle\eta^{xx}(\Gamma)\rangle$",
-    L"AFM-AFE $\langle\eta^{yy}(M)\rangle$",
+    L"Stripe $\langle\eta^{xx}(M')\rangle$",
+    L"AFM-FE $\langle\eta^{+-}(\Gamma)\rangle$",
+    L"AFM-AFE $\langle\eta^{yy}(M')\rangle$",
 ]
 
 spins = [
