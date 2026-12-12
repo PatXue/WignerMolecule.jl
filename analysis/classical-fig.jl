@@ -159,7 +159,7 @@ sch_subf = fig[1,2] = GridLayout()
 cols = 2
 markersize = 9pt
 bondwidth = pt
-pad = (0.1, 0.1)
+pad = (0.1, 0.3)
 
 oriented_disps = ([1,0], [-1,1], [0,-1])
 idxtoreal(v) = v[1] * [1, 0] + v[2] * [1/2, √3/2]
@@ -182,9 +182,9 @@ spins = [
 ]
 etasigns = [
     _ -> 1,
-    pos -> (-1)^(pos[1]),
+    pos -> (-1)^(pos[1]+1),
     _ -> 1,
-    pos -> (-1)^(div(pos[2], 2, RoundDown)),
+    pos -> (-1)^(pos[2]+1),
 ]
 etadirs = [
     [0, 0],
@@ -198,7 +198,7 @@ for i in 1:4
         sch_subf[cld(i, cols), mod1(i, cols)],
         title=titles[i],
         aspect=DataAspect(),
-        limits=((-L/3-pad[1], L/3+pad[1]), (-L/4-pad[2], L/4+pad[2]))
+        limits=((-L/4-pad[1]+1, L/4+pad[1]), (-L/4-pad[2]+1, L/4+pad[2]))
     )
     # hidespines!(ax)
     hidedecorations!(ax)
