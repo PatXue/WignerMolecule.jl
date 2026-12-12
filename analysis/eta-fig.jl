@@ -97,15 +97,14 @@ Legend(subf[2,1],
     L"FE $\langle\eta^{+-}(\Gamma)\rangle$"],
     colgap=5, patchsize=(5,5), #nbanks=2,
     # orientation=:horizontal,
-    tellwidth=true, tellheight=true,
+    tellwidth=false, tellheight=true,
     halign=:left, valign=:bottom,
 )
 Label(fig[1,1,TopLeft()], "(a)")
-Label(fig[1,1,Left()], L"J_z", padding=(0,0,200,0))
-Label(subf[1,1,Bottom()], L"J_+", padding=(130,0,0,0))
+Label(fig[1,1,Left()], L"J_z", padding=(10,0,200,0), tellwidth=false, tellheight=false)
+Label(subf[1,1,Bottom()], L"J_+", padding=(180,0,-10,0), tellwidth=false, tellheight=false)
 rowsize!(subf, 1, Relative(0.72))
-colsize!(subf, 1, 0.5width)
-rowgap!(subf, 0)
+rowgap!(subf, 5)
 
 cols = 3
 subf = fig[1,2] = GridLayout()
@@ -199,6 +198,6 @@ colsize!(subf, 1, 0.1pt)
 
 rowgap!(fig.layout, 5)
 colgap!(fig.layout, 5)
-colsize!(fig.layout, 1, Relative(0.32))
+colsize!(fig.layout, 1, 0.6width)
 save("eta-plots/main_fig.pdf", fig)
 fig
