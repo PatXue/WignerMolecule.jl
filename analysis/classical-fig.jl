@@ -169,27 +169,27 @@ idx_lattice = [[i,j] for i in -L/2:L/2 for j in -L/2:L/2]
 lattice = Tuple.(idxtoreal.(idx_lattice))
 titles = [
     L"FM $\langle\eta^{zz}(\Gamma)\rangle$",
-    L"Stripe $\langle\eta^{zz}(\Gamma)\rangle$",
-    L"AFM-FE $\eta^{zz}(\Gamma)$",
-    L"AFM-AFE $\eta^{zz}(\Gamma)$",
+    L"Stripe $\langle\eta^{xx}(M)\rangle$",
+    L"AFM-FE $\langle\eta^{xx}(\Gamma)\rangle$",
+    L"AFM-AFE $\langle\eta^{yy}(M)\rangle$",
 ]
 
 spins = [
     _ -> 1,
-    pos -> (-1)^(div(pos[1], 2, RoundDown)),
-    pos -> (-1)^(pos[1]),
+    pos -> (-1)^(div(pos[2], 2, RoundDown)),
+    pos -> (-1)^(pos[2]),
     pos -> (-1)^(pos[1] + div(pos[2], 2, RoundDown)),
 ]
 etasigns = [
     _ -> 1,
-    pos -> (-1)^(pos[1]+1),
+    pos -> (-1)^(pos[2]+1),
     _ -> 1,
     pos -> (-1)^(pos[2]+1),
 ]
 etadirs = [
     [0, 0],
-    [1/2, √3/2],
-    [1/2, √3/2],
+    [-1, 0],
+    [-1, 0],
     [0, 1],
 ]
 
@@ -198,7 +198,7 @@ for i in 1:4
         sch_subf[cld(i, cols), mod1(i, cols)],
         title=titles[i],
         aspect=DataAspect(),
-        limits=((-L/4-pad[1]+1, L/4+pad[1]), (-L/4-pad[2]+1, L/4+pad[2]))
+        limits=((-pad[1], L/2+pad[1]), (-pad[2], 2√3+pad[2]))
     )
     # hidespines!(ax)
     hidedecorations!(ax)
