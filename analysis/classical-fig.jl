@@ -232,5 +232,7 @@ colgap!(sch_subf, 5)
 
 colgap!(fig.layout, 5)
 colsize!(fig.layout, 1, 0.7width)
+Label(fig[1,1,TopLeft()], "(a)")
+Label(fig[1,2,TopLeft()], "(b)")
 save("plots/main_fig.pdf", fig)
 fig
