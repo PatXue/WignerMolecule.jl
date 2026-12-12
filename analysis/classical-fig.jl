@@ -61,7 +61,7 @@ function estTc(Ts, ords; thresh=0.1)
     return length(ids) == 0 ? 0 : maximum([Ts[i] for i in ids])
 end
 
-fig = Figure(size=(2width, 0.7width), figure_padding=1, fontsize=9pt)
+fig = Figure(size=(2width, 0.7width), figure_padding=6, fontsize=9pt)
 
 ## Subplot of heatmaps
 results = JobResult("../jobs", "full-diagram")
