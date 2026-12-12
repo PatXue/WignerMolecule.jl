@@ -5,6 +5,7 @@ using Carlo
 using Carlo.JobTools
 using JLD2
 using JSON
+using LinearAlgebra
 using WignerMolecule
 
 tm = TaskMaker()
@@ -12,14 +13,14 @@ jobname = "afmfe-afmafe"
 tm.algtype = :Heatbath
 tm.meastype = :ScalarOnly
 tm.init_type = :rand
-tm.init_T = 10.0
+tm.init_T = 0.06
 tm.sweeps = 200000
 tm.thermalization = 200000
 tm.binsize = 10
 
 allparams = load_object("params_interpolated_quarter.jld2")
 Ls = [96]
-Ts = [0.5, 0.75]
+Ts = [0.02]
 ams = range(7.3, 7.7, 20)
 for (am, T, L) in Iterators.product(ams, Ts, Ls)
     tm.corr_rad = 2
@@ -30,7 +31,7 @@ for (am, T, L) in Iterators.product(ams, Ts, Ls)
     else
         raw = (ceil(am)-am) * allparams[(floor(am), 10)] + (am-floor(am)) * allparams[(ceil(am), 10)]
     end
-    tm.wigparams = WignerParams(raw...)
+    tm.wigparams = WignerParams(raw / norm(raw)...)
     tm.T = T
     task(tm)
 end
