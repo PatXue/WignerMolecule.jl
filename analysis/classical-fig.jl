@@ -61,6 +61,9 @@ function estTc(Ts, ords; thresh=0.1)
     return length(ids) == 0 ? 0 : maximum([Ts[i] for i in ids])
 end
 
+fig = Figure(size=(2width, 0.7width), figure_padding=1, fontsize=9pt)
+
+## Subplot of heatmaps
 results = JobResult("../jobs", "full-diagram")
 sort!(results.data, [:T])
 ams = sort(unique(results.data[:, :am]))
@@ -77,17 +80,24 @@ df_extrap = combine(
     [[:Lx, x] => extrapolate => x for x in vars]...,
 )
 
-fig = Figure(size=(2width, 1.2width), figure_padding=1, fontsize=9pt)
-
-## Subplot of heatmaps
 hm_subf = fig[1,1] = GridLayout()
-ax = Axis(
-    hm_subf[1,1], title=L"Critical $T$",
+ax_crit = Axis(
+    hm_subf[1,2], title=L"Critical $T$",
     xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
     xlabelpadding=0, ylabelpadding=0,
     xticksize=2, yticksize=2,
-    xlabelvisible=false,
-    xticksvisible=false, xticklabelsvisible=false
+    xticks = [5, 8, 11],
+    ylabelvisible=false,
+    yticksvisible=false, yticklabelsvisible=false
+)
+ax_therm = Axis(
+    hm_subf[1,1], title=L"$ $Thermal Phase Diagram",
+    xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
+    xlabelpadding=0, ylabelpadding=0,
+    xticksize=2, yticksize=2,
+    xticks = [5, 8, 11],
+    # ylabelvisible=false,
+    # yticksvisible=false, yticklabelsvisible=false
 )
 
 Tcs = broadcast(((am, er),) -> begin
@@ -106,11 +116,11 @@ Tcs = broadcast(((am, er),) -> begin
     return maxTc == 0 ? -1 : maxTc
 end, params)
 hm = heatmap!(
-    ax, ams, ers, Tcs,
-    lowclip=:snow3, colorrange=(0, maximum(Tcs)),
+    ax_crit, ams, ers, Tcs,
+    lowclip=:snow3, #colorrange=(0, maximum(Tcs)),
 )
 Colorbar(
-    hm_subf[1,2], hm,
+    hm_subf[1,3], hm,
     label=L"T_c\ (K)",
     halign=:left,
     ticks=[0, 30, 60],
@@ -118,12 +128,6 @@ Colorbar(
     tellwidth=true,
 )
 
-ax = Axis(hm_subf[2,1],
-    xlabel = L"$a_m$ (nm)", ylabel=L"\varepsilon_r",
-    xlabelpadding=0, ylabelpadding=0,
-    xticksize=2, yticksize=2,
-    xticks = [5, 8, 11]
-)
 phasetonum = Dict(:none => NaN, :stripe => 1, :fm => 2, :afm_fe => 3, :afm_afe => 4)
 dom_phases = broadcast(((am, er),) -> begin
     data = subset(selectamer(df_extrap, am, er))
@@ -139,25 +143,26 @@ dom_phases = broadcast(((am, er),) -> begin
     return phasetonum[ground[1]]
 end, params)
 colormap = [Makie.wong_colors()[i] for i in 1:4]
-hm = heatmap!(ax, ams, ers, dom_phases; colormap, nan_color=:snow3)
+hm = heatmap!(ax_therm, ams, ers, dom_phases; colormap, nan_color=:snow3)
 
-Legend(hm_subf[2,2],
+axislegend(ax_therm,
     [PolyElement(; color) for color in colormap[1:4]],
     ["Stripe", "FM", "AFM-FE", "AFM-AFE"],
-    halign=:left,
-    tellwidth=false,
+    labelsize=7pt, patchlabelgap=3,
+    padding=(3pt, 3pt, 3pt, 3pt),
+    position=:rt,
     patchsize=(5,5),
 )
 
 rowgap!(hm_subf, 5)
 colgap!(hm_subf, 5)
-colsize!(hm_subf, 2, 1.1cm)
+# colsize!(hm_subf, 2, 1.1cm)
 
 
 ## Subplot of phase schematics
 sch_subf = fig[1,2] = GridLayout()
 cols = 2
-markersize = 9pt
+markersize = 8pt
 bondwidth = pt
 pad = (0.1, 0.3)
 
@@ -195,10 +200,10 @@ etadirs = [
 
 for i in 1:4
     local ax = Axis(
-        sch_subf[cld(i, cols), mod1(i, cols)],
+        sch_subf[mod1(i, cols), cld(i, cols)],
         title=titles[i],
         aspect=DataAspect(),
-        limits=((1-pad[1], L/2+pad[1]), (-pad[2]-0.2, 2√3+pad[2]))
+        limits=((-pad[1], L/2+pad[1]), (-pad[2]-0.2, 2√3+pad[2]))
     )
     # hidespines!(ax)
     hidedecorations!(ax)
@@ -231,9 +236,9 @@ rowgap!(sch_subf, 5)
 colgap!(sch_subf, 5)
 
 colgap!(fig.layout, 5)
-colsize!(fig.layout, 1, 0.7width)
-Label(fig[1,1,TopLeft()], "(a)")
-Label(hm_subf[2,1,TopLeft()], "(b)")
-Label(fig[1,2,TopLeft()], "(c)")
+colsize!(fig.layout, 1, 1.15width)
+Label(hm_subf[1,1,TopLeft()], "(a)")
+Label(hm_subf[1,2,TopLeft()], "(b)", tellwidth=false)
+Label(fig[1,2,TopLeft()], "(c)", tellwidth=false)
 save("plots/main_fig.pdf", fig)
 fig
